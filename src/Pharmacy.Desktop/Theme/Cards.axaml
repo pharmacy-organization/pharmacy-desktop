@@ -1,0 +1,181 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Cards, badges and product/service text ramps — port of the
+        "REUSABLE PRODUCT CARD" and "REUSABLE SERVICE CARD" blocks in
+        public/css/theme.css.
+
+        CSS applies these to <div>/<span>; here the container classes go
+        on Border and the text classes on TextBlock.
+    -->
+
+    <!-- ── .product-card ───────────────────────────────────── -->
+    <Style Selector="Border.product-card">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowSm}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="RenderTransform" Value="translateY(0px)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <!-- CSS: box-shadow lg + translateY(-3px) -->
+    <Style Selector="Border.product-card:pointerover">
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowLg}" />
+        <Setter Property="RenderTransform" Value="translateY(-3px)" />
+    </Style>
+
+    <!-- .product-img — 250px tall tinted well, 16px inset -->
+    <Style Selector="Border.product-img">
+        <Setter Property="Height" Value="250" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceCnt}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.product-img > Image">
+        <Setter Property="Stretch" Value="UniformToFill" />
+    </Style>
+
+    <!-- .product-body -->
+    <Style Selector="Border.product-body">
+        <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <!-- ── .svc-card ───────────────────────────────────────── -->
+    <Style Selector="Border.svc-card">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+        <Setter Property="Padding" Value="24,32" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowSm}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.svc-card:pointerover">
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowMd}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BlueFade20}" />
+    </Style>
+
+    <!-- .svc-icon — 66px blue-tinted circle -->
+    <Style Selector="Border.svc-icon">
+        <Setter Property="Width" Value="66" />
+        <Setter Property="Height" Value="66" />
+        <Setter Property="CornerRadius" Value="33" />
+        <Setter Property="Background" Value="{DynamicResource BlueLight}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,20" />
+    </Style>
+
+    <Style Selector="TextBlock.svc-title">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.svc-desc">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="LineHeight" Value="23" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <!-- ── BADGES ──────────────────────────────────────────── -->
+    <!-- .badge-bestseller — solid blue chip, top-left overlay -->
+    <Style Selector="Border.badge-bestseller">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="22,22,0,0" />
+    </Style>
+    <Style Selector="Border.badge-bestseller > TextBlock">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+
+    <!-- .badge-wish — 34px white circle, green ring, top-right -->
+    <Style Selector="Border.badge-wish">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="CornerRadius" Value="17" />
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Green}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowSm}" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,16,16,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="RenderTransform" Value="scale(1)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.badge-wish:pointerover">
+        <Setter Property="RenderTransform" Value="scale(1.1)" />
+    </Style>
+
+    <!-- ── PRODUCT TEXT RAMP ───────────────────────────────── -->
+    <!-- .prod-cat — 11px uppercase eyebrow; colour comes from .c-* -->
+    <Style Selector="TextBlock.prod-cat">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="TextBlock.c-wellness">
+        <Setter Property="Foreground" Value="{DynamicResource Green}" />
+    </Style>
+    <Style Selector="TextBlock.c-pain">
+        <Setter Property="Foreground" Value="{DynamicResource AccentPain}" />
+    </Style>
+    <Style Selector="TextBlock.c-beauty">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBeauty}" />
+    </Style>
+    <Style Selector="TextBlock.c-tech">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="TextBlock.prod-name">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBlock.prod-price">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="TextBlock.star-f">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentStar}" />
+    </Style>
+    <Style Selector="TextBlock.star-e">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentStarEmpty}" />
+    </Style>
+    <Style Selector="TextBlock.rating-ct">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+    </Style>
+</Styles>

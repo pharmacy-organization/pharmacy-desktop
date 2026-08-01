@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+             x:Class="Pharmacy.Desktop.Views.ThemeGalleryView">
+    <!--
+        Living reference for the ported design system. Every control
+        here maps 1:1 to a rule in public/css/theme.css — if the web
+        theme changes, change it here too and eyeball this screen.
+    -->
+
+    <ScrollViewer Background="{DynamicResource Surface}">
+        <StackPanel Margin="32" Spacing="28" MaxWidth="1000" HorizontalAlignment="Left">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Design system" FontSize="24" FontWeight="Bold"
+                           Foreground="{DynamicResource Text}" />
+                <TextBlock Classes="muted" FontSize="14"
+                           Text="Ported from public/css/theme.css — Public Sans, blue #005eb8 / green #00a651" />
+            </StackPanel>
+
+            <!-- ── COLOR TOKENS ─────────────────────────────── -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="Colour" FontSize="17" FontWeight="Bold" />
+                <WrapPanel>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource Blue}">
+                        <TextBlock Text="blue" Foreground="White" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource BlueDark}">
+                        <TextBlock Text="blue-dark" Foreground="White" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource BlueLight}">
+                        <TextBlock Text="blue-light" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource Green}">
+                        <TextBlock Text="green" Foreground="White" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource GreenDark}">
+                        <TextBlock Text="green-dark" Foreground="White" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource GreenLight}">
+                        <TextBlock Text="green-light" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource SurfaceCnt}"
+                            BorderBrush="{DynamicResource Border}" BorderThickness="1">
+                        <TextBlock Text="surface-cnt" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource AccentPain}">
+                        <TextBlock Text="accent-pain" Foreground="White" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource AccentBeauty}">
+                        <TextBlock Text="accent-beauty" Foreground="White" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                    <Border Width="120" Height="64" Margin="0,0,10,10" CornerRadius="4" Background="{DynamicResource AccentStar}">
+                        <TextBlock Text="accent-star" Foreground="White" FontSize="12" Margin="10" VerticalAlignment="Bottom" />
+                    </Border>
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- ── TYPE RAMP ────────────────────────────────── -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Type — Public Sans" FontSize="17" FontWeight="Bold" />
+                <TextBlock Text="Regular 400 — Amoxicillin 500mg capsule" FontWeight="Normal" />
+                <TextBlock Text="Medium 500 — Amoxicillin 500mg capsule" FontWeight="Medium" />
+                <TextBlock Text="SemiBold 600 — Amoxicillin 500mg capsule" FontWeight="SemiBold" />
+                <TextBlock Text="Bold 700 — Amoxicillin 500mg capsule" FontWeight="Bold" />
+                <TextBlock Classes="sec" Text="text-sec — secondary body copy" />
+                <TextBlock Classes="muted" Text="text-muted — captions and helper text" />
+            </StackPanel>
+
+            <!-- ── BUTTONS ──────────────────────────────────── -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="Buttons" FontSize="17" FontWeight="Bold" />
+                <WrapPanel>
+                    <Button Classes="btn btn-primary" Content="Primary" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-cart" Content="Add to cart" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-addcart" Content="Add" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-green" Content="Checkout" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-account" Content="My account" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-find" Content="Find" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-subscribe" Content="Subscribe" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-scroll" Content="&#x2039;" Margin="0,0,10,10" />
+                    <Button Classes="btn btn-primary" Content="Disabled" IsEnabled="False" Margin="0,0,10,10" />
+                    <Button Classes="link" Content="A text link" VerticalAlignment="Center" Margin="0,0,10,10" />
+                </WrapPanel>
+                <!-- btn-outline is designed to sit on a dark surface -->
+                <Border Background="{DynamicResource Blue}" CornerRadius="4" Padding="16">
+                    <Button Classes="btn btn-outline" Content="Outline on blue" HorizontalAlignment="Left" />
+                </Border>
+            </StackPanel>
+
+            <!-- ── ELEVATION ────────────────────────────────── -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="Elevation" FontSize="17" FontWeight="Bold" />
+                <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,4,0,10">
+                    <Border Width="150" Height="70" Background="{DynamicResource White}" CornerRadius="4"
+                            BoxShadow="{DynamicResource ShadowSm}">
+                        <TextBlock Text="shadow-sm" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Width="150" Height="70" Background="{DynamicResource White}" CornerRadius="4"
+                            BoxShadow="{DynamicResource ShadowMd}">
+                        <TextBlock Text="shadow-md" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Width="150" Height="70" Background="{DynamicResource White}" CornerRadius="4"
+                            BoxShadow="{DynamicResource ShadowLg}">
+                        <TextBlock Text="shadow-lg" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ── CARDS ────────────────────────────────────── -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="Cards" FontSize="17" FontWeight="Bold" />
+                <TextBlock Classes="muted" FontSize="12" Text="Hover a card to see the lift and shadow transition." />
+                <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,4,0,10">
+
+                    <Border Classes="product-card" Width="240">
+                        <StackPanel>
+                            <Panel>
+                                <Border Classes="product-img">
+                                    <TextBlock Classes="muted" Text="product image"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Border Classes="badge-bestseller">
+                                    <TextBlock Text="BESTSELLER" />
+                                </Border>
+                                <Border Classes="badge-wish">
+                                    <TextBlock Text="&#x2665;" Foreground="{DynamicResource AccentWish}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Panel>
+                            <Border Classes="product-body">
+                                <StackPanel>
+                                    <TextBlock Classes="prod-cat c-pain" Text="PAIN RELIEF" />
+                                    <TextBlock Classes="prod-name" Text="Panadol Extra 500mg — 24 tablets" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12" Spacing="2">
+                                        <TextBlock Classes="star-f" Text="&#x2605;" />
+                                        <TextBlock Classes="star-f" Text="&#x2605;" />
+                                        <TextBlock Classes="star-f" Text="&#x2605;" />
+                                        <TextBlock Classes="star-f" Text="&#x2605;" />
+                                        <TextBlock Classes="star-e" Text="&#x2605;" />
+                                        <TextBlock Classes="rating-ct" Text="(128)" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="prod-price" Text="Rs 320" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="btn btn-addcart" Content="Add" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="svc-card" Width="240" VerticalAlignment="Top">
+                        <StackPanel>
+                            <Border Classes="svc-icon">
+                                <TextBlock Text="&#x271A;" FontSize="28" Foreground="{DynamicResource Blue}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Classes="svc-title" Text="Prescription refill" />
+                            <TextBlock Classes="svc-desc"
+                                       Text="Reorder a repeat prescription and collect it at the counter the same day." />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

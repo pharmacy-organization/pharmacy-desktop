@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+
+# Real credentials — appsettings.json ships placeholders, this file
+# holds the machine's actual connection string and never gets committed.
+appsettings.Local.json
+appsettings.*.Local.json

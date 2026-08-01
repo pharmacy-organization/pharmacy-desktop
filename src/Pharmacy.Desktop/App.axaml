@@ -1,0 +1,27 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Pharmacy.Desktop.App"
+             xmlns:local="using:Pharmacy.Desktop"
+             RequestedThemeVariant="Light">
+    <!-- Light only: the ported tokens mirror the web theme, which has no dark variant. -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Pharmacy.Desktop/Theme/Tokens.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Base.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Buttons.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Cards.axaml" />
+    </Application.Styles>
+</Application>

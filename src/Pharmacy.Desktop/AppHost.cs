@@ -1,0 +1,50 @@
+using System;
+using System.IO;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Pharmacy.Data;
+
+namespace Pharmacy.Desktop;
+
+/// <summary>
+/// Composition root. Reads appsettings.json (placeholders, committed) and
+/// then appsettings.Local.json (real credentials, gitignored) so a checkout
+/// never carries a working connection string.
+/// </summary>
+public static class AppHost
+{
+    private static IServiceProvider? _services;
+
+    public static IServiceProvider Services =>
+        _services ?? throw new InvalidOperationException(
+            $"{nameof(AppHost)}.{nameof(Build)} has not been called yet.");
+
+    public static void Build()
+    {
+        var baseDir = AppContext.BaseDirectory;
+
+        var config = new ConfigurationBuilder()
+            .SetBasePath(baseDir)
+            .AddJsonFile("appsettings.json", optional: false)
+            .AddJsonFile("appsettings.Local.json", optional: true)
+            .AddEnvironmentVariables("PHARMACY_")
+            .Build();
+
+        var connectionString = config.GetConnectionString("Pharmacy")
+            ?? throw new InvalidOperationException(
+                "ConnectionStrings:Pharmacy is missing. Copy appsettings.json to "
+                + "appsettings.Local.json and fill in the MariaDB credentials.");
+
+        if (connectionString.Contains("REPLACE_ME", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:Pharmacy still holds placeholders. Fill in "
+                + Path.Combine(baseDir, "appsettings.Local.json") + ".");
+        }
+
+        var services = new ServiceCollection();
+        services.AddPharmacyData(connectionString);
+
+        _services = services.BuildServiceProvider();
+    }
+}

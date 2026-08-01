@@ -1,0 +1,328 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Pharmacy.Desktop.Controls">
+    <!--
+        Login screen — port of public/css/auth.css (the login half; the
+        register half is not built here). Depends on Tokens.axaml.
+    -->
+
+    <!-- CSS: linear-gradient(160deg, #f3f8fd 0%, #eaf2fb 100%).
+         160deg points down and slightly right, hence the end point. -->
+    <Style Selector="Border.auth-body">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="34%,100%">
+                <GradientStop Offset="0" Color="#f3f8fd" />
+                <GradientStop Offset="1" Color="#eaf2fb" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+
+    <!-- ── brand ─────────────────────────────────────────── -->
+
+    <Style Selector="Border.brand-mark">
+        <Setter Property="Width" Value="64" />
+        <Setter Property="Height" Value="64" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowMd}" />
+    </Style>
+
+    <Style Selector="TextBlock.brand-name">
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+        <Setter Property="LetterSpacing" Value="-0.8" />
+    </Style>
+
+    <Style Selector="TextBlock.brand-tag">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+    </Style>
+
+    <!-- ── card ──────────────────────────────────────────── -->
+
+    <Style Selector="Border.auth-card">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowMd}" />
+        <Setter Property="Padding" Value="38,36" />
+    </Style>
+
+    <Style Selector="TextBlock.auth-title">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="LetterSpacing" Value="-0.6" />
+    </Style>
+
+    <Style Selector="TextBlock.auth-sub">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLg}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- ── fields ────────────────────────────────────────── -->
+
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLg}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+    </Style>
+
+    <!-- CSS .input-wrap: transparent 1.5px border that turns blue on focus,
+         with a 3px rgba(0,94,184,.12) ring. Avalonia has no outline, so the
+         ring is dropped and the border alone carries the focus state. -->
+    <Style Selector="Border.input-wrap">
+        <Setter Property="Background" Value="{DynamicResource SurfaceCnt}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="Border.input-wrap:focus-within">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="Border.input-wrap.has-err">
+        <Setter Property="Background" Value="#fdf2ee" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentPain}" />
+    </Style>
+
+    <Style Selector="Border.input-wrap c|Icon.lead">
+        <Setter Property="Width" Value="17" />
+        <Setter Property="Height" Value="17" />
+        <Setter Property="StrokeThickness" Value="1.8" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    </Style>
+
+    <!-- the TextBox is only a caret + glyphs; the Border above draws the chrome -->
+    <Style Selector="Border.input-wrap TextBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0,14" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.input-wrap TextBox /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="Border.input-wrap TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="Border.input-wrap TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- show/hide password -->
+    <Style Selector="Button.toggle-pw">
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
+
+    <Style Selector="Button.toggle-pw /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
+
+    <Style Selector="Button.toggle-pw:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="Button.toggle-pw:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Button.toggle-pw c|Icon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="StrokeThickness" Value="1.8" />
+        <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+
+    <Style Selector="TextBlock.field-err">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentPain}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- ── checkbox row ──────────────────────────────────── -->
+
+    <Style Selector="CheckBox.check">
+        <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLg}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- ── buttons ───────────────────────────────────────── -->
+
+    <Style Selector="Button.btn-auth">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBase}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="Button.btn-auth /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="15" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.btn-auth:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+    </Style>
+
+    <!-- CSS :active nudges the button down 1px -->
+    <Style Selector="Button.btn-auth:pressed">
+        <Setter Property="RenderTransform" Value="translateY(1px)" />
+    </Style>
+
+    <Style Selector="Button.btn-auth:disabled">
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+
+    <Style Selector="Button.btn-auth c|Icon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+
+    <Style Selector="Button.btn-auth-ghost">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLg}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="Button.btn-auth-ghost /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="13" />
+    </Style>
+
+    <Style Selector="Button.btn-auth-ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueLight}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="Button.btn-auth-ghost:disabled">
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+
+    <Style Selector="Button.btn-auth-ghost c|Icon">
+        <Setter Property="Width" Value="17" />
+        <Setter Property="Height" Value="17" />
+        <Setter Property="StrokeThickness" Value="1.8" />
+        <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+
+    <!-- ── divider / links / footer ──────────────────────── -->
+
+    <Style Selector="Rectangle.divider-rule">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Fill" Value="{DynamicResource Border}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.divider-text">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="0.5" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    </Style>
+
+    <Style Selector="TextBlock.auth-foot-cta">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+    </Style>
+
+    <Style Selector="TextBlock.auth-badge">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSm}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="0.6" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+    </Style>
+
+    <Style Selector="c|Icon.auth-badge-ico">
+        <Setter Property="Width" Value="15" />
+        <Setter Property="Height" Value="15" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+    </Style>
+
+    <!-- ── floating trust card ───────────────────────────── -->
+
+    <Style Selector="Border.trust-card">
+        <Setter Property="Width" Value="290" />
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowLg}" />
+        <Setter Property="Padding" Value="18,18,18,0" />
+    </Style>
+
+    <Style Selector="Border.trust-icon">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="{DynamicResource Green}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowSm}" />
+    </Style>
+
+    <Style Selector="Border.trust-bar">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Background" Value="{DynamicResource GreenDark}" />
+        <Setter Property="Margin" Value="0,16,0,0" />
+    </Style>
+
+    <!-- ── inline error banner (server/auth failures) ────── -->
+
+    <Style Selector="Border.auth-alert">
+        <Setter Property="Background" Value="#fdece4" />
+        <Setter Property="BorderBrush" Value="#f6cbb6" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,12" />
+    </Style>
+
+    <Style Selector="Border.auth-alert TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLg}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="#b23c12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+</Styles>

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pharmacy.Core/Pharmacy.Core.csproj" />
+    <Project Path="src/Pharmacy.Data/Pharmacy.Data.csproj" />
+    <Project Path="src/Pharmacy.Desktop/Pharmacy.Desktop.csproj" />
+  </Folder>
+</Solution>

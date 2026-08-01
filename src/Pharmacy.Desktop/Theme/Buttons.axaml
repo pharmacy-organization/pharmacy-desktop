@@ -1,0 +1,197 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Reusable buttons — port of the "REUSABLE BUTTONS" block in
+        public/css/theme.css.
+
+        NOTE: Fluent's built-in Button theme paints its hover/pressed
+        background on the inner ContentPresenter, so a plain
+        `Button.x:pointerover { Background }` setter is overridden at
+        render time. Every hover rule below therefore targets
+        `/template/ ContentPresenter#PART_ContentPresenter`, which is
+        what actually draws. Same for the resting background.
+    -->
+
+    <!-- ── shared reset: kill Fluent's default chrome ───────── -->
+    <Style Selector="Button.btn">
+        <Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.2" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                <BrushTransition Property="Foreground" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.btn /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.2" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <!-- ── .btn-primary ────────────────────────────────────── -->
+    <!-- padding:12px 26px; bg blue; 2px solid blue; 14px/600 -->
+    <Style Selector="Button.btn.btn-primary">
+        <Setter Property="Padding" Value="26,12" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.btn.btn-primary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.btn.btn-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BlueDark}" />
+    </Style>
+    <Style Selector="Button.btn.btn-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BlueDark}" />
+    </Style>
+
+    <!-- ── .btn-outline (sits on a dark/photo background) ───── -->
+    <Style Selector="Button.btn.btn-outline">
+        <Setter Property="Padding" Value="26,12" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.btn.btn-outline /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WhiteFade60}" />
+    </Style>
+    <Style Selector="Button.btn.btn-outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource WhiteFade12}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource White}" />
+    </Style>
+
+    <!-- ── .btn-account (bordered, muted, green icon) ──────── -->
+    <Style Selector="Button.btn.btn-account">
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.btn.btn-account /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+    </Style>
+    <Style Selector="Button.btn.btn-account:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.btn.btn-account:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <!-- ── .btn-cart ───────────────────────────────────────── -->
+    <Style Selector="Button.btn.btn-cart">
+        <Setter Property="Padding" Value="18,9" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.btn.btn-cart /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.btn.btn-cart:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+    </Style>
+
+    <!-- ── .btn-addcart ────────────────────────────────────── -->
+    <Style Selector="Button.btn.btn-addcart">
+        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.btn.btn-addcart /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.btn.btn-addcart:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+    </Style>
+
+    <!-- ── .btn-green ──────────────────────────────────────── -->
+    <Style Selector="Button.btn.btn-green">
+        <Setter Property="Padding" Value="30,13" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.btn.btn-green /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Green}" />
+    </Style>
+    <Style Selector="Button.btn.btn-green:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <!-- ── .btn-find (square right edge, sits on a search box) ─ -->
+    <Style Selector="Button.btn.btn-find">
+        <Setter Property="Padding" Value="26,14" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.btn.btn-find /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Green}" />
+    </Style>
+    <Style Selector="Button.btn.btn-find:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <!-- ── .btn-subscribe (rounded on the right only) ──────── -->
+    <Style Selector="Button.btn.btn-subscribe">
+        <Setter Property="Padding" Value="22,13" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CornerRadius" Value="0,4,4,0" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.btn.btn-subscribe /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Green}" />
+    </Style>
+    <Style Selector="Button.btn.btn-subscribe:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <!-- ── .btn-scroll (36px circle, carousel arrows) ──────── -->
+    <Style Selector="Button.btn.btn-scroll">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+    </Style>
+    <Style Selector="Button.btn.btn-scroll /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+    </Style>
+    <Style Selector="Button.btn.btn-scroll:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.btn.btn-scroll:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <!-- ── disabled: uniform across every variant ──────────── -->
+    <Style Selector="Button.btn:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+</Styles>
