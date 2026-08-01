@@ -3,6 +3,8 @@ using System.IO;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Data;
+using Pharmacy.Desktop.Services;
+using Pharmacy.Desktop.ViewModels;
 
 namespace Pharmacy.Desktop;
 
@@ -44,6 +46,13 @@ public static class AppHost
 
         var services = new ServiceCollection();
         services.AddPharmacyData(connectionString);
+
+        services.AddSingleton<UserSession>();
+        services.AddSingleton<MainViewModel>();
+
+        // Transient: a fresh login screen after logout, with no stale
+        // email/error left from the previous cashier.
+        services.AddTransient<LoginViewModel>();
 
         _services = services.BuildServiceProvider();
     }

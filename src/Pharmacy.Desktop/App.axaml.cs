@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Desktop.ViewModels;
 using Pharmacy.Desktop.Views;
 
@@ -21,7 +22,7 @@ public partial class App : Application
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = AppHost.Services.GetRequiredService<MainViewModel>(),
             };
         }
 

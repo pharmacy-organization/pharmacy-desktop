@@ -13,6 +13,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Pharmacy.Desktop/Theme/Tokens.axaml" />
+                <ResourceInclude Source="avares://Pharmacy.Desktop/Theme/Icons.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
@@ -23,5 +24,7 @@
         <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Base.axaml" />
         <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Buttons.axaml" />
         <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Cards.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Auth.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Shell.axaml" />
     </Application.Styles>
 </Application>

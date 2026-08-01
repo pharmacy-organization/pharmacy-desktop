@@ -1,21 +1,19 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Pharmacy.Desktop.ViewModels"
-        xmlns:views="using:Pharmacy.Desktop.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
         x:Class="Pharmacy.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Width="1100" Height="800"
-        Title="Pharmacy — design system">
+        Width="1280" Height="820"
+        MinWidth="1024" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceCnt}"
+        Title="KPPharmacy">
 
-    <Design.DataContext>
-        <vm:MainViewModel />
-    </Design.DataContext>
-
-    <!-- Placeholder shell: shows the ported theme until the real
-         dashboard shell (sidebar + topbar) lands. -->
-    <views:ThemeGalleryView />
+    <!-- Login until authenticated, then the dashboard shell. The ViewLocator
+         maps whichever view model is current to its view. -->
+    <ContentControl Content="{Binding CurrentPage}" />
 
 </Window>

@@ -93,6 +93,17 @@ update it whenever you add one.
 The web repo's `public/css/master.css` holds a **second, competing** teal token
 set. It is storefront-only; the dashboard uses `theme.css`. Do not port it.
 
+Two porting gotchas that bite every new screen:
+
+- **Line height.** CSS `line-height: 1.6` is a ratio; Avalonia's `LineHeight`
+  is absolute pixels. `Base.axaml` sets the 24px body value, so any style that
+  raises `FontSize` above the 15px base must set its own `LineHeight` (font
+  size × 1.6) or tall glyphs clip.
+- **Icons.** The web app's inline SVGs live in `Theme/Icons.axaml` as path
+  geometries, drawn by `Controls/Icon` — stroke-only, authored in the SVG
+  24x24 viewBox, scaled to the control's bounds. SVG `rect`/`circle`/`line`
+  become path segments because a `StreamGeometry` has no such primitives.
+
 XAML is the CSS equivalent: `Classes=` ≈ `class=`, `<Style Selector="…">` ≈ a CSS
 rule, `:pointerover` ≈ `:hover`, `{DynamicResource X}` ≈ `var(--x)`,
 `<Transitions>` ≈ `transition`. Fluent's `Button` paints its background on an

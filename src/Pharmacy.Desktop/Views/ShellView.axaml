@@ -1,0 +1,184 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:conv="using:Pharmacy.Desktop.Converters"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:nav="using:Pharmacy.Desktop.ViewModels.Navigation"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
+             x:Class="Pharmacy.Desktop.Views.ShellView"
+             x:DataType="vm:ShellViewModel">
+    <!-- Port of resources/views/dashboard/layout.blade.php. Styles: Theme/Shell.axaml. -->
+
+    <UserControl.Resources>
+        <conv:IconKeyConverter x:Key="IconKey" />
+    </UserControl.Resources>
+
+    <UserControl.DataTemplates>
+        <!-- A plain link. -->
+        <DataTemplate DataType="nav:NavLink">
+            <Button Classes="side-link"
+                    Classes.is-active="{Binding IsActive}"
+                    Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NavigateCommand}"
+                    CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <c:Icon Classes="nav-ico"
+                            Data="{Binding IconKey, Converter={StaticResource IconKey}}"
+                            VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
+        <!-- A collapsible group — the desktop form of <details class="side-group">. -->
+        <DataTemplate DataType="nav:NavGroup">
+            <StackPanel>
+                <Button Classes="side-link"
+                        Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).ToggleGroupCommand}"
+                        CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <c:Icon Grid.Column="0" Classes="nav-ico"
+                                Data="{Binding IconKey, Converter={StaticResource IconKey}}"
+                                VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                   Margin="12,0" VerticalAlignment="Center" />
+                        <c:Icon Grid.Column="2" Classes="side-caret"
+                                Classes.is-open="{Binding IsExpanded}"
+                                Data="{StaticResource IconCaret}"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Border Classes="side-sub" IsVisible="{Binding IsExpanded}">
+                    <ItemsControl ItemsSource="{Binding Children}" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <!-- CSS uses position:fixed + margin-left; a DockPanel is the native equivalent. -->
+    <DockPanel LastChildFill="True">
+
+        <!-- ══ SIDEBAR ═══════════════════════════════════════ -->
+        <Border Classes="dash-side" DockPanel.Dock="Left">
+            <DockPanel LastChildFill="True">
+
+                <!-- brand -->
+                <Border Classes="side-brand" DockPanel.Dock="Top">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Classes="side-mark">
+                            <c:Icon Data="{StaticResource IconPlus}"
+                                    Width="20" Height="20" StrokeThickness="2.2"
+                                    Foreground="{DynamicResource White}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Classes="side-name" VerticalAlignment="Center">
+                            <Run Text="KP" />
+                            <Run Text="Pharmacy" Foreground="{DynamicResource Green}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- footer: user + logout -->
+                <Border Classes="side-foot" DockPanel.Dock="Bottom">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,12">
+                            <Border Classes="side-avatar">
+                                <TextBlock Classes="side-avatar-initial"
+                                           Text="{Binding UserInitial}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="side-user-name" Text="{Binding UserName}" />
+                                <TextBlock Classes="side-user-role" Text="{Binding UserRole}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button Classes="side-logout" Command="{Binding SignOutCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <c:Icon Data="{StaticResource IconLogout}" VerticalAlignment="Center" />
+                                <TextBlock Text="Logout" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- nav -->
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14,18">
+                        <TextBlock Classes="side-label" Text="MAIN MENU" />
+                        <ItemsControl ItemsSource="{Binding Nav}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ══ MAIN ══════════════════════════════════════════ -->
+        <DockPanel LastChildFill="True">
+
+            <!-- topbar -->
+            <Border Classes="dash-top" DockPanel.Dock="Top">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" >
+                    <TextBlock Grid.Column="0" Classes="top-title" Text="{Binding Heading}" />
+
+                    <Border Grid.Column="1" Classes="top-search"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="16,0">
+                        <DockPanel LastChildFill="True">
+                            <c:Icon DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Data="{StaticResource IconSearch}" />
+                            <TextBox Text="{Binding SearchText}" PlaceholderText="Search…"
+                                     Background="Transparent" BorderThickness="0"
+                                     VerticalAlignment="Center" Padding="0" MinHeight="0" />
+                        </DockPanel>
+                    </Border>
+
+                    <Button Grid.Column="2" Classes="top-pos" Margin="0,0,10,0"
+                            IsVisible="{Binding CanOpenPos}"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <c:Icon Data="{StaticResource IconPos}" VerticalAlignment="Center" />
+                            <TextBlock Text="POS" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Panel Grid.Column="3" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <Button Classes="top-icon">
+                            <c:Icon Data="{StaticResource IconBell}" />
+                        </Button>
+                        <Border Classes="notif-badge" IsVisible="{Binding HasUnreadNotifications}">
+                            <TextBlock Text="{Binding UnreadNotifications}" />
+                        </Border>
+                    </Panel>
+
+                    <Button Grid.Column="4" Classes="top-icon" VerticalAlignment="Center">
+                        <c:Icon Data="{StaticResource IconHome}" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- content host: real pages land here as they are ported -->
+            <Border Classes="dash-content">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Border Background="{DynamicResource White}"
+                            BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource RadiusCard}"
+                            BoxShadow="{DynamicResource ShadowSm}"
+                            Padding="28"
+                            VerticalAlignment="Top">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{Binding Heading}"
+                                       FontSize="20" FontWeight="Bold"
+                                       Foreground="{DynamicResource Text}" />
+                            <TextBlock Foreground="{DynamicResource TextMuted}"
+                                       TextWrapping="Wrap"
+                                       Text="This screen has not been ported yet. The shell, navigation and permission filtering are live — page content lands as each feature is built." />
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </Border>
+        </DockPanel>
+    </DockPanel>
+</UserControl>

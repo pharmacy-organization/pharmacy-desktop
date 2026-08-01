@@ -31,10 +31,32 @@ changes on one side, change it on the other.
 | `src/Pharmacy.Data` | EF Core `PharmacyDbContext` + scaffolded entities |
 | `src/Pharmacy.Core` | Domain logic ported from the web app's `app/Services` |
 
-Theme files under `src/Pharmacy.Desktop/Theme` are a direct port of
-`public/css/theme.css` in the web repo — `Tokens.axaml` mirrors its `:root`
-block. Keep the two in lockstep. `Views/ThemeGalleryView.axaml` renders every
-ported style as a visual check.
+Theme files under `src/Pharmacy.Desktop/Theme` are direct ports of the web
+repo's stylesheets — `Tokens.axaml` mirrors `theme.css`'s `:root`, `Auth.axaml`
+ports `auth.css`, `Shell.axaml` ports `dashboard.css`. Keep them in lockstep.
+`Views/ThemeGalleryView.axaml` renders every ported style as a visual check.
+
+## What exists so far
+
+- **Login** (`Views/LoginView.axaml`) — the app's entry point. Checks
+  credentials against the shared `users` table with BCrypt, loads the user's
+  Spatie roles/permissions, and rejects accounts with no back-office role.
+- **Dashboard shell** (`Views/ShellView.axaml`) — sidebar + topbar + content
+  host. Sidebar entries are filtered by the same permission keys the Blade
+  `@can` directives use, so each role sees what it sees on the web.
+- **Icons** — the web app's inline SVGs are ported to `Theme/Icons.axaml` as
+  path geometries and drawn by `Controls/Icon`, a stroke-only renderer that
+  scales a 24x24 viewBox to the control's bounds. No SVG library is involved
+  (`Avalonia.Svg.Skia` has no Avalonia 12 build).
+
+Feature pages are not built yet; selecting a nav item shows a placeholder.
+
+### Line height
+
+CSS `line-height: 1.6` is a ratio and rescales with font size; Avalonia's
+`LineHeight` is absolute pixels. `Base.axaml` sets the 24px body value, so any
+style that raises `FontSize` above the 15px base **must** set its own
+`LineHeight` or tall glyphs clip.
 
 ## Stack
 

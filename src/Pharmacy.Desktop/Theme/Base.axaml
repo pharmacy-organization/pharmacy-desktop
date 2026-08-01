@@ -30,7 +30,14 @@
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
 
-    <!-- line-height: 1.6 at 15px = 24px -->
+    <!--
+        line-height: 1.6 at 15px = 24px.
+
+        CSS line-height is a ratio and rescales with font-size; Avalonia's
+        LineHeight is absolute pixels. So any class that raises FontSize above
+        the 15px base must set its own LineHeight, or tall glyphs clip. The
+        headline classes in Auth.axaml and Shell.axaml each do.
+    -->
     <Style Selector="TextBlock">
         <Setter Property="LineHeight" Value="{DynamicResource LineHeightBase}" />
     </Style>

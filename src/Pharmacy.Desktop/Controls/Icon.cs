@@ -1,4 +1,6 @@
+using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace Pharmacy.Desktop.Controls;

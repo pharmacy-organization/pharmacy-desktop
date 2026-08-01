@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:conv="using:Pharmacy.Desktop.Converters"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+             x:Class="Pharmacy.Desktop.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+    <!-- Port of resources/views/auth/login.blade.php. Styles: Theme/Auth.axaml. -->
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
+    </UserControl.KeyBindings>
+
+    <Panel>
+        <!-- page wash -->
+        <Border Classes="auth-body" />
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <!-- .auth-shell: max-width 540, padding 56 24 40 -->
+            <StackPanel Width="540" Margin="24,56,24,40" HorizontalAlignment="Center">
+
+                <!-- ── brand ─────────────────────────────────── -->
+                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,30">
+                    <Border Classes="brand-mark" HorizontalAlignment="Center">
+                        <c:Icon Data="{StaticResource IconCase}"
+                                Width="26" Height="26"
+                                Foreground="{DynamicResource White}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Classes="brand-name" Text="KPPharmacy"
+                               HorizontalAlignment="Center" Margin="0,18,0,0" />
+                    <TextBlock Classes="brand-tag" Text="Secure Clinician &amp; Patient Portal"
+                               HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <!-- ── card ──────────────────────────────────── -->
+                <Border Classes="auth-card">
+                    <StackPanel>
+                        <TextBlock Classes="auth-title" Text="Welcome back" />
+                        <TextBlock Classes="auth-sub" Margin="0,4,0,26"
+                                   Text="Please enter your credentials to access your secure profile." />
+
+                        <!-- failure banner: wrong credentials, non-staff account, DB unreachable -->
+                        <Border Classes="auth-alert" Margin="0,0,0,20"
+                                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding ErrorMessage}" />
+                        </Border>
+
+                        <!-- email -->
+                        <StackPanel Margin="0,0,0,20">
+                            <TextBlock Classes="field-label" Text="Email Address" Margin="0,0,0,8" />
+                            <Border Classes="input-wrap">
+                                <DockPanel LastChildFill="True">
+                                    <c:Icon Classes="lead" Data="{StaticResource IconMail}"
+                                            DockPanel.Dock="Left" Margin="0,0,10,0"
+                                            VerticalAlignment="Center" />
+                                    <TextBox Text="{Binding Email}"
+                                             PlaceholderText="dr.smith@kppharmacy.com" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- password -->
+                        <StackPanel Margin="0,0,0,20">
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Classes="field-label" Text="Password" DockPanel.Dock="Left" />
+                                <!-- Password reset is a web-only flow; nothing to link to here. -->
+                            </DockPanel>
+                            <Border Classes="input-wrap">
+                                <DockPanel LastChildFill="True">
+                                    <c:Icon Classes="lead" Data="{StaticResource IconLock}"
+                                            DockPanel.Dock="Left" Margin="0,0,10,0"
+                                            VerticalAlignment="Center" />
+                                    <Button Classes="toggle-pw"
+                                            DockPanel.Dock="Right"
+                                            Command="{Binding TogglePasswordVisibilityCommand}"
+                                            VerticalAlignment="Center">
+                                        <c:Icon Data="{StaticResource IconEye}"
+                                                IsVisible="{Binding !ShowPassword}" />
+                                    </Button>
+                                    <Button Classes="toggle-pw"
+                                            DockPanel.Dock="Right"
+                                            Command="{Binding TogglePasswordVisibilityCommand}"
+                                            IsVisible="{Binding ShowPassword}"
+                                            VerticalAlignment="Center">
+                                        <c:Icon Data="{StaticResource IconEyeOff}" />
+                                    </Button>
+                                    <TextBox Text="{Binding Password}"
+                                             PasswordChar="•"
+                                             RevealPassword="{Binding ShowPassword}"
+                                             PlaceholderText="••••••••" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <CheckBox Classes="check"
+                                  IsChecked="{Binding RememberDevice}"
+                                  Content="Remember this device for 30 days"
+                                  Margin="0,4,0,22" />
+
+                        <Button Classes="btn-auth" Command="{Binding SubmitCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="{Binding SubmitLabel}" VerticalAlignment="Center" />
+                                <c:Icon Data="{StaticResource IconLogin}"
+                                        VerticalAlignment="Center"
+                                        IsVisible="{Binding !IsBusy}" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- divider -->
+                        <Grid ColumnDefinitions="*,Auto,*" Margin="0,22">
+                            <Rectangle Grid.Column="0" Classes="divider-rule" />
+                            <TextBlock Grid.Column="1" Classes="divider-text" Text="or" Margin="14,0" />
+                            <Rectangle Grid.Column="2" Classes="divider-rule" />
+                        </Grid>
+
+                        <Button Classes="btn-auth-ghost" IsEnabled="False">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <c:Icon Data="{StaticResource IconBuilding}" VerticalAlignment="Center" />
+                                <TextBlock Text="Sign in with Hospital SSO" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── footer ────────────────────────────────── -->
+                <!-- Self-registration is web-only: a till never creates accounts. -->
+                <TextBlock Classes="auth-foot-cta" HorizontalAlignment="Center" Margin="0,30,0,0"
+                           Text="Accounts are created in the web back office." />
+
+                <StackPanel Orientation="Horizontal" Spacing="8"
+                            HorizontalAlignment="Center" Margin="0,24,0,0">
+                    <c:Icon Classes="auth-badge-ico" Data="{StaticResource IconShield}"
+                            VerticalAlignment="Center" />
+                    <TextBlock Classes="auth-badge" Text="HIPAA COMPLIANT &amp; ENCRYPTED"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- floating trust card; CSS hides it under 980px -->
+        <Border Classes="trust-card"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Margin="28"
+                IsVisible="{Binding $parent[UserControl].Bounds.Width, Converter={x:Static conv:LayoutRules.IsWideEnoughForTrustCard}}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <Border Classes="trust-icon">
+                        <c:Icon Data="{StaticResource IconShield}"
+                                Width="18" Height="18"
+                                Foreground="{DynamicResource White}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Data Integrity" FontSize="15" FontWeight="Bold"
+                                   Foreground="{DynamicResource Text}" />
+                        <TextBlock Text="Validated Pharmacy Network" FontSize="12.5"
+                                   Foreground="{DynamicResource TextMuted}" />
+                    </StackPanel>
+                </StackPanel>
+                <Border Classes="trust-bar" />
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

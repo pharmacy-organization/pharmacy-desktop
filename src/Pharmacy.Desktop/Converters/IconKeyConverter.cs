@@ -29,9 +29,10 @@ public sealed class IconKeyConverter : IValueConverter
             return null;
         }
 
-        return app.TryFindResource(key, out var resource) && resource is Geometry geometry
-            ? geometry
-            : null;
+        return app.Resources.TryGetResource(key, app.ActualThemeVariant, out var resource)
+            && resource is Geometry geometry
+                ? geometry
+                : null;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
