@@ -6,6 +6,7 @@ using Pharmacy.Core.Catalog;
 using Pharmacy.Core.Customers;
 using Pharmacy.Core.Dashboard;
 using Pharmacy.Core.Expiry;
+using Pharmacy.Core.Financials;
 using Pharmacy.Core.Inventory;
 using Pharmacy.Core.Purchases;
 using Pharmacy.Core.Sales;
@@ -47,6 +48,9 @@ public static class DependencyInjection
 
         services.AddSingleton<IUserAuthRepository, UserAuthRepository>();
         services.AddSingleton<AuthService>();
+
+        services.AddSingleton<IFinancialRepository, FinancialRepository>();
+        services.AddSingleton<FinancialService>();
 
         services.AddSingleton<IDashboardRepository, DashboardRepository>();
         services.AddSingleton<DashboardService>();

@@ -1,11 +1,12 @@
 using System.Globalization;
+using Pharmacy.Core.Financials;
 
 namespace Pharmacy.Core.Dashboard;
 
 /// <summary>
 /// Port of the web app's <c>App\Services\DashboardService</c>.
 /// </summary>
-public sealed class DashboardService(IDashboardRepository repo)
+public sealed class DashboardService(IDashboardRepository repo, IFinancialRepository financials)
 {
     /// <summary>How many months the monthly-review series covers, current month included.</summary>
     private const int ReviewMonths = 6;
@@ -25,10 +26,13 @@ public sealed class DashboardService(IDashboardRepository repo)
     /// <summary>
     /// Monthly review series for the last six months.
     ///
-    /// The expenses series is operating spend only — what we actually pay out,
-    /// shown for reference. Profit is gross: revenue minus COGS only, so
-    /// operating expenses are not netted out of it. That is deliberate and
-    /// matches the Financials report; do not "fix" it here alone.
+    /// <c>Revenue</c> is Total Sale (net of returns, <c>salesRevenueBetween</c>).
+    /// <c>Profit</c> is gross — billed revenue minus COGS, deliberately NOT
+    /// derived from <c>Revenue</c> — so a return never moves the profit line,
+    /// only the revenue line it's plotted alongside. The expenses series is
+    /// operating spend only, shown for reference and not netted into profit.
+    /// That is deliberate and matches the Financials report; do not "fix" it
+    /// here alone.
     /// </summary>
     private async Task<IReadOnlyList<MonthlyReviewPoint>> MonthlyReviewAsync(
         CancellationToken cancellationToken)
@@ -41,14 +45,15 @@ public sealed class DashboardService(IDashboardRepository repo)
             var from = start.AddMonths(-i);
             var to = from.AddMonths(1);
 
-            var revenue = await repo.CashReceivedBetweenAsync(from, to, cancellationToken);
-            var expenses = await repo.ExpenseTotalBetweenAsync(from, to, cancellationToken);
-            var profit = revenue - await repo.CogsBetweenAsync(from, to, cancellationToken);
+            var revenue = await financials.SalesRevenueBetweenAsync(from, to, cancellationToken);
+            var expenses = await financials.ExpensesBetweenAsync(from, to, cancellationToken);
+            var billed = await financials.BilledRevenueBetweenAsync(from, to, cancellationToken);
+            var cogs = await financials.CogsBetweenAsync(from, to, cancellationToken);
 
             rows.Add(new MonthlyReviewPoint(
                 from.ToString("MMM", CultureInfo.InvariantCulture),
                 Money.Round(revenue),
-                Money.Round(profit),
+                Money.Round(billed - cogs),
                 Money.Round(expenses)));
         }
 

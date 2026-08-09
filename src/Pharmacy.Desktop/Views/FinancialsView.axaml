@@ -1,0 +1,255 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="1400"
+             x:Class="Pharmacy.Desktop.Views.FinancialsView"
+             x:DataType="vm:FinancialsViewModel">
+    <!--
+        Port of resources/views/dashboard/financials/index.blade.php — period
+        presets plus a single custom date, eleven KPI cards, and the
+        top-products / suppliers-owed tables side by side.
+    -->
+    <StackPanel Spacing="22">
+
+        <Border Classes="flash err" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <!-- ══ PERIOD BAR ═════════════════════════════════════ -->
+        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <ItemsControl ItemsSource="{Binding PeriodOptions}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:FinancialPeriodOption">
+                        <Button Classes="filter-btn" Margin="0,0,8,8"
+                                Classes.is-active="{Binding IsActive}"
+                                Content="{Binding Label}"
+                                Command="{Binding $parent[ItemsControl].((vm:FinancialsViewModel)DataContext).SelectPeriodCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0,0,8" VerticalAlignment="Center">
+                <TextBlock Text="Date" VerticalAlignment="Center" Classes="field-label" />
+                <CalendarDatePicker Width="150" SelectedDate="{Binding CustomDate}" />
+                <Button Classes="btn-solid" Content="Apply" Command="{Binding ApplyCustomDateCommand}" />
+                <Button Classes="filter-clear" Content="Clear"
+                        IsVisible="{Binding IsCustomRange}"
+                        Command="{Binding ClearCustomDateCommand}" />
+            </StackPanel>
+        </WrapPanel>
+
+        <TextBlock IsVisible="{Binding IsCustomRange}" Classes="u-mail">
+            <Run Text="Showing" /><Run Text="{Binding RangeLabel}" FontWeight="Bold" />
+        </TextBlock>
+
+        <!-- ══ KPI CARDS ═══════════════════════════════════════ -->
+        <WrapPanel Orientation="Horizontal">
+            <!-- Total Sales -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="stat-ico g"><c:Icon Data="{StaticResource IconDollar}" /></Border>
+                        <Border Grid.Column="1" Classes="delta" Classes.up="{Binding RevenueDeltaUp}" Classes.down="{Binding !RevenueDeltaUp}" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding RevenueDeltaLabel}" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Classes="stat-label" Text="Total Sales" />
+                    <TextBlock Classes="stat-value" Text="{Binding RevenueValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding RevenueSub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Online Payments -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Border Classes="stat-ico b"><c:Icon Data="{StaticResource IconBox}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Online Payments" />
+                    <TextBlock Classes="stat-value" Text="{Binding OnlineValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding OnlineSub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- COGS -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Border Classes="stat-ico o"><c:Icon Data="{StaticResource IconCart}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Cost of Goods Sold" />
+                    <TextBlock Classes="stat-value" Text="{Binding CogsValue}" />
+                    <TextBlock Classes="stat-sub" Text="Cost of items sold" />
+                </StackPanel>
+            </Border>
+
+            <!-- Operating Expenses -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Border Classes="stat-ico o"><c:Icon Data="{StaticResource IconBox}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Operating Expenses" />
+                    <TextBlock Classes="stat-value" Text="{Binding ExpensesValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding ExpensesSub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Gross Profit / Loss -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="stat-ico" Classes.g="{Binding ProfitUp}" Classes.o="{Binding !ProfitUp}">
+                            <c:Icon Data="{StaticResource IconArrowUp}" />
+                        </Border>
+                        <Border Grid.Column="1" Classes="delta" Classes.up="{Binding ProfitDeltaUp}" Classes.down="{Binding !ProfitDeltaUp}" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding ProfitDeltaLabel}" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Classes="stat-label" Text="{Binding ProfitLabel}" />
+                    <TextBlock Classes="stat-value" Classes.danger="{Binding !ProfitUp}" Text="{Binding ProfitValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding ProfitSub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Daily Profit / Loss -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="stat-ico" Classes.g="{Binding DailyUp}" Classes.o="{Binding !DailyUp}">
+                            <c:Icon Data="{StaticResource IconDailyReport}" />
+                        </Border>
+                        <Border Grid.Column="1" Classes="delta" Classes.up="{Binding DailyDeltaUp}" Classes.down="{Binding !DailyDeltaUp}" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding DailyDeltaLabel}" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Classes="stat-label" Text="{Binding DailyLabel}" />
+                    <TextBlock Classes="stat-value" Classes.danger="{Binding !DailyUp}" Text="{Binding DailyValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding DailySub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Supplier Debt -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Border Classes="stat-ico" Classes.o="{Binding DebtOwed}" Classes.b="{Binding !DebtOwed}">
+                        <c:Icon Data="{StaticResource IconSuppliers}" />
+                    </Border>
+                    <TextBlock Classes="stat-label" Text="Supplier Debt" />
+                    <TextBlock Classes="stat-value" Classes.danger="{Binding DebtOwed}" Text="{Binding DebtValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding DebtSub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Suppliers -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0" Classes="stat-ico b"><c:Icon Data="{StaticResource IconSuppliers}" /></Border>
+                        <Border Grid.Column="1" Classes="delta" Classes.up="{Binding SuppliersAddedUp}" Classes.down="{Binding !SuppliersAddedUp}" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding SuppliersAddedLabel}" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Classes="stat-label" Text="Suppliers" />
+                    <TextBlock Classes="stat-value" Text="{Binding SuppliersValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding SuppliersSub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Customer Receivables -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Border Classes="stat-ico" Classes.o="{Binding ReceivablesOwed}" Classes.b="{Binding !ReceivablesOwed}">
+                        <c:Icon Data="{StaticResource IconCustomers}" />
+                    </Border>
+                    <TextBlock Classes="stat-label" Text="Customer Receivables" />
+                    <TextBlock Classes="stat-value" Classes.danger="{Binding ReceivablesOwed}" Text="{Binding ReceivablesValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding ReceivablesSub}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Avg. Sale Value -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Border Classes="stat-ico p"><c:Icon Data="{StaticResource IconLayers}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Avg. Sale Value" />
+                    <TextBlock Classes="stat-value" Text="{Binding AvgSaleValue}" />
+                    <TextBlock Classes="stat-sub" Text="Per transaction" />
+                </StackPanel>
+            </Border>
+
+            <!-- Discounts / Tax -->
+            <Border Classes="stat-card" Width="266" Margin="0,0,18,18">
+                <StackPanel>
+                    <Border Classes="stat-ico b"><c:Icon Data="{StaticResource IconDiscountReport}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Discounts · Tax" />
+                    <TextBlock Classes="stat-value" Text="{Binding DiscountValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding DiscountSub}" />
+                </StackPanel>
+            </Border>
+        </WrapPanel>
+
+        <!-- ══ TOP PRODUCTS / SUPPLIERS OWED ═══════════════════ -->
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="22">
+            <Border Grid.Column="0" Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <TextBlock Classes="panel-title" Text="Top Products" />
+                    </Border>
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,90,120">
+                            <TextBlock Grid.Column="0" Classes="th" Text="PRODUCT" />
+                            <TextBlock Grid.Column="1" Classes="th" Text="UNITS" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Classes="th" Text="REVENUE" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding TopProducts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:TopProductRow">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,90,120">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding Units}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Column="2" Classes="td" Text="{Binding RevenueText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasTopProducts}" Text="No sales in this period." />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <TextBlock Classes="panel-title" Text="Outstanding to Suppliers" />
+                    </Border>
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,150">
+                            <TextBlock Grid.Column="0" Classes="th" Text="SUPPLIER" />
+                            <TextBlock Grid.Column="1" Classes="th" Text="OWED" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding SuppliersOwed}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:SupplierOwedRow">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,150">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Foreground="#c0392b" FontWeight="Bold"
+                                                   Text="{Binding OutstandingText}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasSuppliersOwed}" Text="No outstanding debt." />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>
