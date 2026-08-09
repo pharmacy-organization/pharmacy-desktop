@@ -1,0 +1,485 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="1200"
+             x:Class="Pharmacy.Desktop.Views.LoansView"
+             x:DataType="vm:LoansViewModel">
+    <!--
+        Port of dashboard/loans/index.blade.php (borrower list + "Lend money"
+        modal) and show.blade.php (detail panel), swapping list/detail the
+        way SuppliersView does.
+    -->
+    <Panel>
+        <!-- ══ LIST ══════════════════════════════════════════ -->
+        <StackPanel Spacing="22" IsVisible="{Binding !IsDetailOpen}">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="u-mail" VerticalAlignment="Center"
+                           Text="People who borrowed cash from us — what is still owed and what has been paid back." />
+                <Button Grid.Column="1" Classes="btn-solid" Content="+ Lend money"
+                        IsVisible="{Binding CanCreate}" Command="{Binding NewLoanCommand}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
+                <Border Grid.Column="0" Classes="stat-card">
+                    <StackPanel>
+                        <TextBlock Classes="stat-label" Text="Outstanding" />
+                        <TextBlock Classes="stat-value" Classes.danger="{Binding OutstandingOwed}" Text="{Binding OutstandingValue}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="stat-card">
+                    <StackPanel>
+                        <TextBlock Classes="stat-label" Text="Open loans" />
+                        <TextBlock Classes="stat-value" Text="{Binding OpenLoansValue}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="stat-card">
+                    <StackPanel>
+                        <TextBlock Classes="stat-label" Text="Overdue loans" />
+                        <TextBlock Classes="stat-value" Classes.danger="{Binding HasOverdue}" Text="{Binding OverdueValue}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="Borrowers" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Classes="ctrl" Width="240"
+                                     Text="{Binding SearchText}" PlaceholderText="Search borrowers…" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel MinWidth="1000">
+                            <Border Classes="tbl-head">
+                                <Grid ColumnDefinitions="2*,130,90,130,130,150,130,110,140">
+                                    <Button Grid.Column="0" Classes="th-sort" Command="{Binding SortByCommand}" CommandParameter="name">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="NAME" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="1" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="phone">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="PHONE" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding PhoneSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="loans">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="LOANS" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding LoansSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="3" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="lent">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="LENT" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding LentSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="4" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="repaid">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="PAID BACK" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding RepaidSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="5" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="outstanding">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="OUTSTANDING" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding OutstandingSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="6" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="last">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="LAST LOAN" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding LastSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Grid.Column="7" Classes="th" Text="STATUS" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="8" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:BorrowerListItem">
+                                        <Border Classes="tbl-row">
+                                            <Grid ColumnDefinitions="2*,130,90,130,130,150,130,110,140">
+                                                <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+                                                <TextBlock Grid.Column="1" Classes="td" Text="{Binding PhoneDisplay}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="2" Classes="td" Text="{Binding LoanCount}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="3" Classes="td" Text="{Binding LentText}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="4" Classes="td" Text="{Binding RepaidText}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="5" Classes="td" FontWeight="Bold" Classes.money-warn="{Binding IsOwed}"
+                                                           Text="{Binding OutstandingText}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="6" Classes="td" Text="{Binding LastBorrowedText}" Margin="16,0,0,0" />
+                                                <Border Grid.Column="7" Classes="tag" Classes.muted="{Binding !IsOwed}"
+                                                        HorizontalAlignment="Left" Margin="16,0,0,0">
+                                                    <TextBlock Text="{Binding StatusLabel}" />
+                                                </Border>
+                                                <Button Grid.Column="8" Classes="btn-green-sm" Content="Detail" Margin="16,0,0,0"
+                                                        Command="{Binding $parent[ItemsControl].((vm:LoansViewModel)DataContext).OpenBorrowerCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}" Text="No borrowers match your search." />
+
+                            <Border Classes="modal-foot">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                        <Button Classes="btn-soft" Content="Previous" IsEnabled="{Binding CanGoPrevious}" Command="{Binding PreviousPageCommand}" />
+                                        <ItemsControl ItemsSource="{Binding Pages}" IsVisible="{Binding ShowPager}" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="vm:PageLink">
+                                                    <Button Classes="dt-page" Classes.is-active="{Binding IsCurrent}"
+                                                            Content="{Binding Number}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:LoansViewModel)DataContext).GoToPageCommand}"
+                                                            CommandParameter="{Binding Number}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Classes="btn-soft" Content="Next" IsEnabled="{Binding CanGoNext}" Command="{Binding NextPageCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ DETAIL ════════════════════════════════════════ -->
+        <StackPanel Spacing="22" IsVisible="{Binding IsDetailOpen}">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+            <Border Classes="flash err" IsVisible="{Binding HasDetailError}">
+                <TextBlock Text="{Binding DetailError}" />
+            </Border>
+
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="panel-title" Text="{Binding DetailName}" />
+                                <TextBlock Classes="panel-sub" Text="{Binding DetailPhone}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="btn-soft" Content="Back" Command="{Binding CloseDetailCommand}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="panel-body">
+                        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="18">
+                            <StackPanel Grid.Column="0"><TextBlock Classes="field-label" Text="Loans taken" /><TextBlock Classes="u-name" Text="{Binding DetailLoansCount}" /></StackPanel>
+                            <StackPanel Grid.Column="1"><TextBlock Classes="field-label" Text="Total lent" /><TextBlock Classes="u-name" Text="{Binding DetailLent}" /></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Classes="field-label" Text="Paid back" /><TextBlock Classes="u-name" Foreground="#1c8c4c" Text="{Binding DetailRepaid}" /></StackPanel>
+                            <StackPanel Grid.Column="3"><TextBlock Classes="field-label" Text="Still owed" /><TextBlock Classes="u-name" Classes.money-warn="{Binding DetailOwed}" Text="{Binding DetailOutstanding}" /></StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Classes="field-label" Text="Open loans" /><TextBlock Classes="u-name" Text="{Binding DetailOpenLoans}" /></StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ── lend more ─────────────────────────────────── -->
+            <Border Classes="panel" IsVisible="{Binding CanCreate}">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <StackPanel>
+                            <TextBlock Classes="panel-title" Text="Lend more" />
+                            <TextBlock Classes="panel-sub" Text="Record another amount handed to this borrower." />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel-body">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="field-label" Text="Amount" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasLendMoreAmountError}" Text="{Binding LendMoreAmount}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasLendMoreAmountError}" Text="{Binding LendMoreAmountError}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="field-label" Text="Date given" />
+                                    <CalendarDatePicker SelectedDate="{Binding LendMoreBorrowedOn}" HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Classes="field-label">
+                                        <Run Text="Return by" /><Run Classes="field-hint" Text="(optional)" />
+                                    </TextBlock>
+                                    <CalendarDatePicker SelectedDate="{Binding LendMoreDueOn}" HorizontalAlignment="Stretch" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasLendMoreDueOnError}" Text="{Binding LendMoreDueOnError}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <TextBlock Classes="field-label">
+                                        <Run Text="Note" /><Run Classes="field-hint" Text="(optional)" />
+                                    </TextBlock>
+                                    <TextBox Classes="ctrl" Text="{Binding LendMoreNote}" />
+                                </StackPanel>
+                            </Grid>
+                            <Button Classes="btn-solid" Content="Record loan" HorizontalAlignment="Left" Command="{Binding LendMoreCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ── loans ─────────────────────────────────────── -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Loans" /></Border>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel MinWidth="1200">
+                            <Border Classes="tbl-head">
+                                <Grid ColumnDefinitions="120,110,110,110,120,120,150,340">
+                                    <TextBlock Grid.Column="0" Classes="th" Text="DATE GIVEN" />
+                                    <TextBlock Grid.Column="1" Classes="th" Text="AMOUNT" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="2" Classes="th" Text="PAID BACK" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="3" Classes="th" Text="REMAINING" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="4" Classes="th" Text="RETURN BY" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="5" Classes="th" Text="STATUS" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="6" Classes="th" Text="NOTE" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="7" Classes="th" Text="REPAYMENT" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <ItemsControl ItemsSource="{Binding DetailLoans}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:LoanCardRow">
+                                        <Border Classes="tbl-row">
+                                            <Grid ColumnDefinitions="120,110,110,110,120,120,150,340">
+                                                <TextBlock Grid.Column="0" Classes="td" Text="{Binding BorrowedOnText}" />
+                                                <TextBlock Grid.Column="1" Classes="td" Text="{Binding AmountText}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="2" Classes="td" Foreground="#1c8c4c" Text="{Binding PaidText}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="3" Classes="td" FontWeight="Bold" Classes.money-warn="{Binding CanPay}"
+                                                           Text="{Binding RemainingText}" Margin="16,0,0,0" />
+                                                <TextBlock Grid.Column="4" Classes="td" Text="{Binding DueOnText}" Margin="16,0,0,0" />
+                                                <Border Grid.Column="5" Classes="tag" Margin="16,0,0,0" HorizontalAlignment="Left"
+                                                        Classes.exp-unset="{Binding IsUnpaid}" Classes.hold="{Binding IsPartial}"
+                                                        Classes.done="{Binding IsPaid}" Classes.exp-expired="{Binding IsOverdue}">
+                                                    <TextBlock Text="{Binding StatusLabel}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="6" Classes="td" Text="{Binding NoteText}" Margin="16,0,0,0" TextWrapping="Wrap" />
+                                                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6" Margin="16,0,0,0" VerticalAlignment="Center">
+                                                    <StackPanel IsVisible="{Binding CanPay}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"
+                                                                    IsVisible="{Binding $parent[ItemsControl].((vm:LoansViewModel)DataContext).CanManage}">
+                                                            <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasPayError}" Width="100"
+                                                                     PlaceholderText="Instalment" Text="{Binding PayAmount}" />
+                                                            <TextBox Classes="ctrl" Width="110" PlaceholderText="Note" Text="{Binding PayNote}" />
+                                                            <Button Classes="btn-green-sm" Content="Pay"
+                                                                    Command="{Binding $parent[ItemsControl].((vm:LoansViewModel)DataContext).PayInstalmentCommand}"
+                                                                    CommandParameter="{Binding}" />
+                                                            <Button Classes="btn-soft" Content="Pay all"
+                                                                    Command="{Binding $parent[ItemsControl].((vm:LoansViewModel)DataContext).SettleCommand}"
+                                                                    CommandParameter="{Binding}" />
+                                                        </StackPanel>
+                                                        <TextBlock Classes="field-error" IsVisible="{Binding HasPayError}" Text="{Binding PayError}" />
+                                                    </StackPanel>
+                                                    <TextBlock Classes="u-mail" Text="Cleared" IsVisible="{Binding !CanPay}" />
+                                                    <Button Classes="btn-clear-all" Content="Delete"
+                                                            IsVisible="{Binding CanDeleteRow}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:LoansViewModel)DataContext).ConfirmDeleteLoanCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="tbl-empty" IsVisible="{Binding DetailLoansIsEmpty}" Text="No loans recorded yet." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- ── monthly summary ───────────────────────────── -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Monthly summary" /></Border>
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,*,*">
+                            <TextBlock Grid.Column="0" Classes="th" Text="MONTH" />
+                            <TextBlock Grid.Column="1" Classes="th" Text="LENT" Margin="16,0,0,0" />
+                            <TextBlock Grid.Column="2" Classes="th" Text="PAID BACK" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding DetailMonthly}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:MonthlyLoanDisplay">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,*,*">
+                                        <TextBlock Grid.Column="0" Classes="td" Text="{Binding Month}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding LentText}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="td" Text="{Binding RepaidText}" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding DetailMonthlyIsEmpty}" Text="No activity yet." />
+                </StackPanel>
+            </Border>
+
+            <!-- ── repayment history ─────────────────────────── -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Repayment history" /></Border>
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="170,120,*,150">
+                            <TextBlock Grid.Column="0" Classes="th" Text="DATE" />
+                            <TextBlock Grid.Column="1" Classes="th" Text="AMOUNT" Margin="16,0,0,0" />
+                            <TextBlock Grid.Column="2" Classes="th" Text="NOTE" Margin="16,0,0,0" />
+                            <TextBlock Grid.Column="3" Classes="th" Text="RECEIVED BY" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding DetailPayments}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:PaymentDisplay">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="170,120,*,150">
+                                        <TextBlock Grid.Column="0" Classes="td" Text="{Binding When}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding AmountText}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="td" Text="{Binding Note}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="3" Classes="td" Text="{Binding ReceivedBy}" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding DetailPaymentsIsEmpty}" Text="No repayments recorded." />
+                </StackPanel>
+            </Border>
+
+            <Button Classes="btn-clear-all" Content="Delete borrower" HorizontalAlignment="Left"
+                    IsVisible="{Binding DetailCanDeleteBorrower}" Command="{Binding ConfirmDeleteBorrowerCommand}" />
+        </StackPanel>
+
+        <!-- ══ LEND MONEY MODAL ══════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsEditorOpen}">
+            <Border Classes="modal-box wide">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Lend money" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CloseEditorCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="modal-body">
+                        <StackPanel Spacing="16">
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Person's name" />
+                                <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasEditorNameError}" Text="{Binding EditorName}" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasEditorNameError}" Text="{Binding EditorNameError}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="field-label">
+                                    <Run Text="Phone" /><Run Classes="field-hint" Text="(optional)" />
+                                </TextBlock>
+                                <TextBox Classes="ctrl" Text="{Binding EditorPhone}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Amount lent" />
+                                <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasEditorAmountError}" Text="{Binding EditorAmount}" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasEditorAmountError}" Text="{Binding EditorAmountError}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Date given" />
+                                <CalendarDatePicker SelectedDate="{Binding EditorBorrowedOn}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="field-label">
+                                    <Run Text="Return by" /><Run Classes="field-hint" Text="(optional)" />
+                                </TextBlock>
+                                <CalendarDatePicker SelectedDate="{Binding EditorDueOn}" HorizontalAlignment="Stretch" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasEditorDueOnError}" Text="{Binding EditorDueOnError}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="field-label">
+                                    <Run Text="Note" /><Run Classes="field-hint" Text="(optional)" />
+                                </TextBlock>
+                                <TextBox Classes="ctrl" Text="{Binding EditorNote}" />
+                            </StackPanel>
+                            <TextBlock Classes="u-mail" TextWrapping="Wrap"
+                                       Text="An existing person with the same name and phone gets the loan added to their ledger." />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CloseEditorCommand}" />
+                            <Button Classes="btn-solid" Content="Record loan" Command="{Binding SaveLoanCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE LOAN CONFIRM ═══════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteLoanOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete this loan record?" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CancelDeleteLoanCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CancelDeleteLoanCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete" Command="{Binding DeleteLoanCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE BORROWER CONFIRM ═══════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteBorrowerOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete borrower?" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CancelDeleteBorrowerCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="modal-body">
+                        <TextBlock Classes="modal-text" Text="{Binding DetailName, StringFormat='Delete {0}?'}" />
+                    </Border>
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CancelDeleteBorrowerCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete" Command="{Binding DeleteBorrowerCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

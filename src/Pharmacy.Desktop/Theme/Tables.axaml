@@ -223,6 +223,11 @@
         <Setter Property="Foreground" Value="#c0392b" />
     </Style>
 
+    <!-- A red-when-owed figure outside a table cell (Loans: outstanding balances). -->
+    <Style Selector="TextBlock.money-warn">
+        <Setter Property="Foreground" Value="#c0392b" />
+    </Style>
+
     <!-- ══ PAGING ════════════════════════════════════════════ -->
     <!--
         DataTables' footer: the "Showing x to y of z" line on the left, then
