@@ -160,6 +160,9 @@ public sealed partial class ShellViewModel : ViewModelBase
             case "financials":
                 return _services.GetRequiredService<FinancialsViewModel>();
 
+            case "reports.discounts":
+                return _services.GetRequiredService<DiscountReportViewModel>();
+
             default:
                 return null;
         }

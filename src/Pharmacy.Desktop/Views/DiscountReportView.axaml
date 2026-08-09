@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="1200"
+             x:Class="Pharmacy.Desktop.Views.DiscountReportView"
+             x:DataType="vm:DiscountReportViewModel">
+    <!--
+        Port of resources/views/dashboard/reports/discounts.blade.php —
+        period selector, four KPI cards, per-day/per-month breakdowns side by
+        side, and the discounted-orders list (capped at 100, newest first).
+    -->
+    <StackPanel Spacing="22">
+
+        <Border Classes="flash err" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <!-- ══ PERIOD BAR ═════════════════════════════════════ -->
+        <ItemsControl ItemsSource="{Binding PeriodOptions}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:DiscountPeriodOption">
+                    <Button Classes="filter-btn" Margin="0,0,8,8"
+                            Classes.is-active="{Binding IsActive}"
+                            Content="{Binding Label}"
+                            Command="{Binding $parent[ItemsControl].((vm:DiscountReportViewModel)DataContext).SelectPeriodCommand}"
+                            CommandParameter="{Binding}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- ══ KPI CARDS ═══════════════════════════════════════ -->
+        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="18">
+            <Border Grid.Column="0" Classes="stat-card">
+                <StackPanel>
+                    <Border Classes="stat-ico o"><c:Icon Data="{StaticResource IconDiscounts}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Total Discount Given" />
+                    <TextBlock Classes="stat-value" Text="{Binding DiscountValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding DiscountSub}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="stat-card">
+                <StackPanel>
+                    <Border Classes="stat-ico g"><c:Icon Data="{StaticResource IconCase}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Discounted Orders" />
+                    <TextBlock Classes="stat-value" Text="{Binding OrdersValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding OrdersSub}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Classes="stat-card">
+                <StackPanel>
+                    <Border Classes="stat-ico b"><c:Icon Data="{StaticResource IconLayers}" /></Border>
+                    <TextBlock Classes="stat-label" Text="Discount Rate" />
+                    <TextBlock Classes="stat-value" Text="{Binding RateValue}" />
+                    <TextBlock Classes="stat-sub" Text="Of discounted subtotal" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="3" Classes="stat-card">
+                <StackPanel>
+                    <Border Classes="stat-ico p"><c:Icon Data="{StaticResource IconDiscountReport}" /></Border>
+                    <TextBlock Classes="stat-label" Text="By Type" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="stat-value" FontSize="18" Text="{Binding FixedValue}" />
+                        <TextBlock Classes="stat-sub" Text="fixed" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                    </StackPanel>
+                    <TextBlock Classes="stat-sub" Text="{Binding ByTypeSub}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ══ PER-DAY / PER-MONTH ═══════════════════════════ -->
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="22">
+            <Border Grid.Column="0" Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <TextBlock Classes="panel-title" Text="Discount per Day" />
+                    </Border>
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,90,120">
+                            <TextBlock Grid.Column="0" Classes="th" Text="DATE" />
+                            <TextBlock Grid.Column="1" Classes="th" Text="ORDERS" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Classes="th" Text="DISCOUNT" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Daily}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:DiscountDailyDisplay">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,90,120">
+                                        <TextBlock Grid.Column="0" Classes="td" Text="{Binding Date}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding Orders}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Column="2" Classes="td" FontWeight="Bold" Text="{Binding DiscountText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasDaily}" Text="No discounts in this period." />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <TextBlock Classes="panel-title" Text="Discount per Month" />
+                    </Border>
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,90,120">
+                            <TextBlock Grid.Column="0" Classes="th" Text="MONTH" />
+                            <TextBlock Grid.Column="1" Classes="th" Text="ORDERS" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Classes="th" Text="DISCOUNT" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Monthly}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:DiscountMonthlyDisplay">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,90,120">
+                                        <TextBlock Grid.Column="0" Classes="td" Text="{Binding Month}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding Orders}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Column="2" Classes="td" FontWeight="Bold" Text="{Binding DiscountText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasMonthly}" Text="No discounts in this period." />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ══ DISCOUNTED ORDERS ═══════════════════════════════ -->
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head">
+                    <StackPanel>
+                        <TextBlock Classes="panel-title" Text="Discounted Orders" />
+                        <TextBlock Classes="u-mail" Text="Per-order discount · newest first · up to 100" />
+                    </StackPanel>
+                </Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel MinWidth="1000">
+                        <Border Classes="tbl-head">
+                            <Grid ColumnDefinitions="120,170,150,130,120,120,120">
+                                <TextBlock Grid.Column="0" Classes="th" Text="REFERENCE" />
+                                <TextBlock Grid.Column="1" Classes="th" Text="DATE" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="2" Classes="th" Text="CASHIER" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="3" Classes="th" Text="TYPE" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="4" Classes="th" Text="SUBTOTAL" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="5" Classes="th" Text="DISCOUNT" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="6" Classes="th" Text="TOTAL" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Orders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:DiscountOrderDisplay">
+                                    <Border Classes="tbl-row">
+                                        <Grid ColumnDefinitions="120,170,150,130,120,120,120">
+                                            <Border Grid.Column="0" Classes="tag green" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Reference}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Classes="td" Text="{Binding When}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="2" Classes="td" Text="{Binding Cashier}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="3" Classes="td" Text="{Binding TypeLabel}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="4" Classes="td" Text="{Binding SubtotalText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="5" Classes="td" Foreground="#c0392b" FontWeight="Bold"
+                                                       Text="{Binding DiscountText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="6" Classes="td" Text="{Binding TotalText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasOrders}" Text="No discounted orders in this period." />
+                    </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

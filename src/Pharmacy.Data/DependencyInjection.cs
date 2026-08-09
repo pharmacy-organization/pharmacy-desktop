@@ -5,6 +5,7 @@ using Pharmacy.Core.Auth;
 using Pharmacy.Core.Catalog;
 using Pharmacy.Core.Customers;
 using Pharmacy.Core.Dashboard;
+using Pharmacy.Core.Discounts;
 using Pharmacy.Core.Expiry;
 using Pharmacy.Core.Financials;
 using Pharmacy.Core.Inventory;
@@ -87,6 +88,9 @@ public static class DependencyInjection
 
         services.AddSingleton<IExpiryRepository, ExpiryRepository>();
         services.AddSingleton<ExpiryService>();
+
+        services.AddSingleton<IDiscountReportRepository, DiscountReportRepository>();
+        services.AddSingleton<DiscountReportService>();
 
         return services;
     }
