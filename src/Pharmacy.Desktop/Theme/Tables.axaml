@@ -137,6 +137,28 @@
         <Setter Property="Foreground" Value="{DynamicResource GreenDark}" />
     </Style>
 
+    <!-- Fixed-role pills — Users/Staff screens. Custom roles fall back to the default .tag blue. -->
+    <Style Selector="Border.tag.admin">
+        <Setter Property="Background" Value="{DynamicResource GreenLight}" />
+    </Style>
+    <Style Selector="Border.tag.admin > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <Style Selector="Border.tag.pharmacist">
+        <Setter Property="Background" Value="{DynamicResource BlueLight}" />
+    </Style>
+    <Style Selector="Border.tag.pharmacist > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="Border.tag.helper">
+        <Setter Property="Background" Value="#fdece4" />
+    </Style>
+    <Style Selector="Border.tag.helper > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource AccentPain}" />
+    </Style>
+
     <!-- The "low" badge the products listing puts beside the reorder level. -->
     <Style Selector="Border.tag.low">
         <Setter Property="Background" Value="#fee2e2" />

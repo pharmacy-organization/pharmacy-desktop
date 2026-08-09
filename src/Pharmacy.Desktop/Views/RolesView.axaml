@@ -1,0 +1,236 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:access="using:Pharmacy.Core.Access"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="1100"
+             x:Class="Pharmacy.Desktop.Views.RolesView"
+             x:DataType="vm:RolesViewModel">
+    <!--
+        Port of dashboard/roles/index.blade.php (roles list + permissions
+        list) and roles/create.blade.php / edit.blade.php, the latter two
+        folded into one modal the way CategoriesView does.
+    -->
+    <Panel>
+        <StackPanel Spacing="22">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <Button Classes="btn-solid" Content="+ New role" HorizontalAlignment="Left" Command="{Binding NewRoleCommand}" />
+
+            <!-- ── roles ─────────────────────────────────────── -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="panel-title" Text="Roles" />
+                                <TextBlock Classes="panel-sub" Text="Standalone roles — assign permissions to each." />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Classes="ctrl" Width="240" Text="{Binding SearchText}" PlaceholderText="Search roles…" />
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,150,110,190">
+                            <Button Grid.Column="0" Classes="th-sort" Command="{Binding SortByCommand}" CommandParameter="name">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="ROLE" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="permissions">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="PERMISSIONS" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding PermissionsSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="users">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="USERS" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding UsersSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Grid.Column="3" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="access:RoleRow">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,150,110,190">
+                                        <Border Grid.Column="0" Classes="tag" HorizontalAlignment="Left"
+                                                Classes.admin="{Binding IsAdminRole}" Classes.pharmacist="{Binding IsPharmacistRole}"
+                                                Classes.helper="{Binding IsHelperRole}">
+                                            <TextBlock Text="{Binding Name}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding PermissionsDisplay}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="td" Text="{Binding UserCount}" Margin="16,0,0,0" />
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
+                                            <Border Classes="tag muted" IsVisible="{Binding IsProtected}"><TextBlock Text="protected" /></Border>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsProtected}">
+                                                <Button Classes="btn-blue-sm" Content="Edit"
+                                                        Command="{Binding $parent[ItemsControl].((vm:RolesViewModel)DataContext).EditCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Classes="btn-danger-sm" Content="Delete"
+                                                        Command="{Binding $parent[ItemsControl].((vm:RolesViewModel)DataContext).ConfirmDeleteCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}" Text="No roles match your search." />
+
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous" IsEnabled="{Binding CanGoPrevious}" Command="{Binding PreviousPageCommand}" />
+                                <ItemsControl ItemsSource="{Binding Pages}" IsVisible="{Binding ShowPager}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page" Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:RolesViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Classes="btn-soft" Content="Next" IsEnabled="{Binding CanGoNext}" Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ── permissions ───────────────────────────────── -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <StackPanel>
+                            <TextBlock Classes="panel-title" Text="Permissions" />
+                            <TextBlock Classes="panel-sub" Text="Create standalone permissions, then attach them to roles." />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel-body">
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                            <StackPanel Width="320">
+                                <TextBlock Classes="field-label" Text="Permission name" />
+                                <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNewPermissionError}"
+                                         PlaceholderText="e.g. invoices.view" Text="{Binding NewPermissionName}" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasNewPermissionError}" Text="{Binding NewPermissionError}" />
+                            </StackPanel>
+                            <Button Classes="btn-solid" Content="Add permission" Command="{Binding AddPermissionCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,150">
+                            <TextBlock Grid.Column="0" Classes="th" Text="PERMISSION" />
+                            <TextBlock Grid.Column="1" Classes="th" Text="GUARD" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Permissions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="access:PermissionRow">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,150">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding Guard}" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding PermissionsIsEmpty}" Text="No permissions yet." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ ROLE EDITOR ═══════════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsEditorOpen}">
+            <Border Classes="modal-box wide">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="{Binding EditorTitle}" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CloseEditorCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="modal-body">
+                        <StackPanel Spacing="16">
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Role name" />
+                                <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasEditorNameError}" Text="{Binding EditorName}" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasEditorNameError}" Text="{Binding EditorNameError}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Permissions" />
+                                <ItemsControl ItemsSource="{Binding EditorPermissions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PermissionCheckItem">
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" Width="240" Margin="0,0,0,4" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CloseEditorCommand}" />
+                            <Button Classes="btn-solid" Content="{Binding EditorSubmitLabel}" Command="{Binding SaveCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE CONFIRM ═══════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete role?" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CancelDeleteCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="modal-body">
+                        <TextBlock Classes="modal-text" Text="{Binding DeletePrompt}" />
+                    </Border>
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CancelDeleteCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete" Command="{Binding DeleteCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

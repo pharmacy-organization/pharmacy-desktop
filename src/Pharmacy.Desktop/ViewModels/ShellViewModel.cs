@@ -169,6 +169,15 @@ public sealed partial class ShellViewModel : ViewModelBase
             case "loans":
                 return _services.GetRequiredService<LoansViewModel>();
 
+            case "users":
+                return _services.GetRequiredService<UsersViewModel>();
+
+            case "roles":
+                return _services.GetRequiredService<RolesViewModel>();
+
+            case "staff":
+                return _services.GetRequiredService<StaffViewModel>();
+
             default:
                 return null;
         }

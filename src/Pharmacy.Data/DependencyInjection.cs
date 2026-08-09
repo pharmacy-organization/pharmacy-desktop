@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Pharmacy.Core.Access;
 using Pharmacy.Core.Auth;
 using Pharmacy.Core.Catalog;
 using Pharmacy.Core.Customers;
@@ -99,6 +100,9 @@ public static class DependencyInjection
 
         services.AddSingleton<ILoanRepository, LoanRepository>();
         services.AddSingleton<LoanService>();
+
+        services.AddSingleton<IAccessRepository, AccessRepository>();
+        services.AddSingleton<AccessService>();
 
         return services;
     }

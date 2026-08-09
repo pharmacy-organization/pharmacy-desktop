@@ -1,0 +1,273 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:access="using:Pharmacy.Core.Access"
+             xmlns:conv="using:Pharmacy.Desktop.Converters"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="1000"
+             x:Class="Pharmacy.Desktop.Views.UsersView"
+             x:DataType="vm:UsersViewModel">
+    <!--
+        Port of dashboard/users.blade.php (list + "Add a user" form) and
+        users/edit.blade.php (role + direct-permissions editor), the latter
+        folded into a modal the way CategoriesView does.
+
+        Not ported: avatar upload — the web form posts to Laravel's local
+        disk, which this client cannot reach. Every user gets the initial-
+        letter placeholder avatar instead.
+    -->
+    <Panel>
+        <StackPanel Spacing="22">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <!-- ── add a user ───────────────────────────────── -->
+            <Border Classes="panel" IsVisible="{Binding HasAssignableRoles}">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <StackPanel>
+                            <TextBlock Classes="panel-title" Text="Add a user" />
+                            <TextBlock Classes="panel-sub" Text="Create an account and assign a role you're allowed to manage." />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel-body">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="field-label" Text="Name" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNewNameError}" Text="{Binding NewName}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasNewNameError}" Text="{Binding NewNameError}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="field-label" Text="Email" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNewEmailError}" Text="{Binding NewEmail}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasNewEmailError}" Text="{Binding NewEmailError}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Classes="field-label" Text="Password" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNewPasswordError}"
+                                             PasswordChar="•" Text="{Binding NewPassword}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasNewPasswordError}" Text="{Binding NewPasswordError}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <TextBlock Classes="field-label" Text="Role" />
+                                    <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding AssignableRoles}" SelectedItem="{Binding NewRole}" />
+                                </StackPanel>
+                            </Grid>
+                            <Button Classes="btn-solid" Content="Create user" HorizontalAlignment="Left" Command="{Binding CreateUserCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ── listing ───────────────────────────────────── -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="All users" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Classes="ctrl" Width="240" Text="{Binding SearchText}" PlaceholderText="Search users…" />
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,*,2*,160">
+                            <Button Grid.Column="0" Classes="th-sort" Command="{Binding SortByCommand}" CommandParameter="name">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="USER" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="th-sort" Margin="16,0,0,0" Command="{Binding SortByCommand}" CommandParameter="email">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="EMAIL" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding EmailSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Grid.Column="2" Classes="th" Text="ROLES" Margin="16,0,0,0" />
+                            <TextBlock Grid.Column="3" Classes="th" Text="ACTION" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="access:UserRow">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,*,2*,160">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource BlueLight}">
+                                                <TextBlock Text="{Binding Initial}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           FontWeight="Bold" Foreground="{DynamicResource Blue}" />
+                                            </Border>
+                                            <TextBlock Classes="td u-name" Text="{Binding Name}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding Email}" Margin="16,0,0,0" VerticalAlignment="Center" />
+                                        <ItemsControl Grid.Column="2" ItemsSource="{Binding Roles, Converter={x:Static conv:RoleTagsConverter.Instance}}"
+                                                      Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="vm:RoleTag">
+                                                    <Border Classes="tag" Classes.admin="{Binding IsAdmin}"
+                                                            Classes.pharmacist="{Binding IsPharmacist}" Classes.helper="{Binding IsHelper}">
+                                                        <TextBlock Text="{Binding Name}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Grid.Column="2" Classes="td u-mail" Text="website user" Margin="16,0,0,0"
+                                                   VerticalAlignment="Center" IsVisible="{Binding IsWebsiteUser}" />
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <Border Classes="tag muted" IsVisible="{Binding IsSuperAdmin}"><TextBlock Text="protected" /></Border>
+                                            <StackPanel Orientation="Horizontal" Spacing="8"
+                                                        IsVisible="{Binding !IsSuperAdmin}">
+                                                <Button Classes="btn-blue-sm" Content="Edit"
+                                                        IsVisible="{Binding $parent[ItemsControl].((vm:UsersViewModel)DataContext).CanManage}"
+                                                        Command="{Binding $parent[ItemsControl].((vm:UsersViewModel)DataContext).EditCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Classes="btn-danger-sm" Content="Delete"
+                                                        IsVisible="{Binding $parent[ItemsControl].((vm:UsersViewModel)DataContext).CanManage}"
+                                                        Command="{Binding $parent[ItemsControl].((vm:UsersViewModel)DataContext).ConfirmDeleteCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}" Text="No users match your search." />
+
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous" IsEnabled="{Binding CanGoPrevious}" Command="{Binding PreviousPageCommand}" />
+                                <ItemsControl ItemsSource="{Binding Pages}" IsVisible="{Binding ShowPager}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page" Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:UsersViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Classes="btn-soft" Content="Next" IsEnabled="{Binding CanGoNext}" Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ EDIT MODAL ═══════════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsEditorOpen}">
+            <Border Classes="modal-box wide">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="{Binding EditorTitle}" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CloseEditorCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="modal-body">
+                        <StackPanel Spacing="16">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="field-label" Text="Name" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasEditorNameError}" Text="{Binding EditorName}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasEditorNameError}" Text="{Binding EditorNameError}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="field-label" Text="Email" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasEditorEmailError}" Text="{Binding EditorEmail}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasEditorEmailError}" Text="{Binding EditorEmailError}" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Role" />
+                                <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding AssignableRoles}" SelectedItem="{Binding EditorRole}" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasEditorRoleError}" Text="{Binding EditorRoleError}" />
+                            </StackPanel>
+
+                            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Border}" Margin="0,4,0,0" />
+
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Direct permissions" />
+                                <TextBlock Classes="u-mail" TextWrapping="Wrap"
+                                           Text="Grant extra permissions to this user on top of their role. Only permissions you hold are shown." />
+                            </StackPanel>
+
+                            <TextBlock Classes="u-mail" Text="You have no permissions to grant." IsVisible="{Binding !HasGrantablePermissions}" />
+
+                            <StackPanel IsVisible="{Binding HasGrantablePermissions}" Spacing="8">
+                                <CheckBox Content="Select all" IsChecked="{Binding EditorSelectAll}" />
+                                <ItemsControl ItemsSource="{Binding EditorPermissions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PermissionCheckItem">
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}"
+                                                      Width="240" Margin="0,0,0,4" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CloseEditorCommand}" />
+                            <Button Classes="btn-solid" Content="Save changes" Command="{Binding SaveEditCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE CONFIRM ═══════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete user?" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CancelDeleteCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="modal-body">
+                        <TextBlock Classes="modal-text" Text="{Binding DeletePrompt}" />
+                    </Border>
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CancelDeleteCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete" Command="{Binding DeleteCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>
