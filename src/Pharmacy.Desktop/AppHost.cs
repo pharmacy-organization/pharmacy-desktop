@@ -76,6 +76,7 @@ public static class AppHost
         services.AddTransient<RolesViewModel>();
         services.AddTransient<StaffViewModel>();
         services.AddTransient<DiscountsViewModel>();
+        services.AddTransient<ExpensesViewModel>();
 
         _services = services.BuildServiceProvider();
     }

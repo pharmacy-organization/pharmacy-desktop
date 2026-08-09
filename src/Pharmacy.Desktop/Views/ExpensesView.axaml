@@ -1,0 +1,288 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1150" d:DesignHeight="900"
+             x:Class="Pharmacy.Desktop.Views.ExpensesView"
+             x:DataType="vm:ExpensesViewModel">
+    <!--
+        Port of resources/views/dashboard/expenses/index.blade.php plus the
+        create/edit forms, folded into one modal (see CategoriesView for the
+        same pattern). Styles: Theme/Tables.axaml, Theme/Forms.axaml, Theme/Modal.axaml.
+    -->
+    <Panel>
+        <StackPanel Spacing="22">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <!-- ══ PERIOD BAR ═════════════════════════════════════ -->
+            <ItemsControl ItemsSource="{Binding PeriodOptions}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:ExpensePeriodOption">
+                        <Button Classes="filter-btn" Margin="0,0,8,8"
+                                Classes.is-active="{Binding IsActive}"
+                                Content="{Binding Label}"
+                                Command="{Binding $parent[ItemsControl].((vm:ExpensesViewModel)DataContext).SelectPeriodCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- ══ SUMMARY CARDS ═══════════════════════════════════ -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
+                <Border Grid.Column="0" Classes="stat-card">
+                    <StackPanel>
+                        <Border Classes="stat-ico o"><c:Icon Data="{StaticResource IconExpenses}" /></Border>
+                        <TextBlock Classes="stat-label" Text="Total Spent" />
+                        <TextBlock Classes="stat-value" Text="{Binding TotalText}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="stat-card">
+                    <StackPanel>
+                        <Border Classes="stat-ico g"><c:Icon Data="{StaticResource IconCase}" /></Border>
+                        <TextBlock Classes="stat-label" Text="Expenses Recorded" />
+                        <TextBlock Classes="stat-value" Text="{Binding CountText}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Classes="stat-card">
+                    <StackPanel>
+                        <Border Classes="stat-ico b"><c:Icon Data="{StaticResource IconLayers}" /></Border>
+                        <TextBlock Classes="stat-label" Text="Average Expense" />
+                        <TextBlock Classes="stat-value" Text="{Binding AverageText}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Button Classes="btn-solid" Content="+ New expense"
+                    HorizontalAlignment="Left"
+                    IsVisible="{Binding CanCreate}"
+                    Command="{Binding NewExpenseCommand}" />
+
+            <!-- ══ LISTING ═══════════════════════════════════ -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="Expense register"
+                                       VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Classes="ctrl" Width="240"
+                                     Text="{Binding SearchText}"
+                                     PlaceholderText="Search expenses…" />
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="2*,140,120,3*,150,170">
+                            <Button Grid.Column="0" Classes="th-sort"
+                                    Command="{Binding SortByCommand}" CommandParameter="title">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="TITLE" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding TitleSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="1" Classes="th" Text="CATEGORY" Margin="16,0,0,0" />
+
+                            <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="amount">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="AMOUNT" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding AmountSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="3" Classes="th" Text="NOTE" Margin="16,0,0,0" />
+
+                            <Button Grid.Column="4" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="spent_on">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="SPENT ON" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding SpentOnSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="5" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:ExpenseListItem">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="2*,140,120,3*,150,170">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Title}" />
+
+                                        <Border Grid.Column="1" Classes="tag" Margin="16,0,0,0">
+                                            <TextBlock Text="{Binding CategoryLabel}" />
+                                        </Border>
+
+                                        <TextBlock Grid.Column="2" Classes="td" FontWeight="Bold" Text="{Binding AmountText}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="3" Classes="td u-mail" Text="{Binding Row.Note}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="4" Classes="td" Text="{Binding SpentOnText}" Margin="16,0,0,0" />
+
+                                        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8"
+                                                    Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <Button Classes="btn-blue-sm" Content="Edit"
+                                                    IsVisible="{Binding $parent[ItemsControl].((vm:ExpensesViewModel)DataContext).CanUpdate}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:ExpensesViewModel)DataContext).EditCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Classes="btn-danger-sm" Content="Delete"
+                                                    IsVisible="{Binding $parent[ItemsControl].((vm:ExpensesViewModel)DataContext).CanDelete}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:ExpensesViewModel)DataContext).ConfirmDeleteCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}"
+                               Text="No expenses in this period." />
+
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous"
+                                        IsEnabled="{Binding CanGoPrevious}"
+                                        Command="{Binding PreviousPageCommand}" />
+                                <ItemsControl ItemsSource="{Binding Pages}"
+                                              IsVisible="{Binding ShowPager}"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page"
+                                                    Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:ExpensesViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Classes="btn-soft" Content="Next"
+                                        IsEnabled="{Binding CanGoNext}"
+                                        Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ EDITOR DIALOG ═════════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsEditorOpen}">
+            <Border Classes="modal-box wide">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="{Binding EditorHeading}" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CloseEditorCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <StackPanel Spacing="16">
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Title" />
+                                <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasTitleError}"
+                                         Text="{Binding EditorExpenseTitle}" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasTitleError}"
+                                           Text="{Binding TitleError}" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="field-label" Text="Category" />
+                                    <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding CategoryOptions}"
+                                              SelectedItem="{Binding EditorCategory}"
+                                              DisplayMemberBinding="{Binding Label}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="field-label" Text="Amount" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasAmountError}"
+                                             Text="{Binding EditorAmount}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasAmountError}"
+                                               Text="{Binding AmountError}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel>
+                                <TextBlock Classes="field-label">
+                                    <Run Text="Spent on" />
+                                </TextBlock>
+                                <CalendarDatePicker SelectedDate="{Binding EditorSpentOn}" HorizontalAlignment="Stretch" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasSpentOnError}"
+                                           Text="{Binding SpentOnError}" />
+                            </StackPanel>
+
+                            <StackPanel>
+                                <TextBlock Classes="field-label">
+                                    <Run Text="Note" /><Run Classes="field-hint" Text="(optional)" />
+                                </TextBlock>
+                                <TextBox Classes="ctrl area" Text="{Binding EditorNote}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CloseEditorCommand}" />
+                            <Button Classes="btn-solid" Content="{Binding EditorSubmitLabel}" Command="{Binding SaveCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE CONFIRMATION ═══════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete expense?" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CancelDeleteCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <TextBlock Classes="modal-text" Text="{Binding DeletePrompt}" />
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CancelDeleteCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete" Command="{Binding DeleteCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>
