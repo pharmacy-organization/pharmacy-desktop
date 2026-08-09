@@ -9,6 +9,7 @@ using Pharmacy.Core.Inventory;
 using Pharmacy.Core.Purchases;
 using Pharmacy.Core.Sales;
 using Pharmacy.Core.Stock;
+using Pharmacy.Core.Suppliers;
 using Pharmacy.Data.Context;
 using Pharmacy.Data.Repositories;
 
@@ -75,6 +76,9 @@ public static class DependencyInjection
 
         services.AddSingleton<ICustomerRepository, CustomerRepository>();
         services.AddSingleton<CustomerService>();
+
+        services.AddSingleton<ISupplierRepository, SupplierRepository>();
+        services.AddSingleton<SupplierService>();
 
         return services;
     }
