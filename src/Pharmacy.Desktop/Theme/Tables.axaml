@@ -195,6 +195,26 @@
         <Setter Property="Foreground" Value="#1d4ed8" />
     </Style>
 
+    <!--
+        Expiry Management status pills. Colours are ExpiryStatus::colors()'s
+        inline hex, copied exactly. ExpiringSoon and Ok reuse .tag.hold and
+        .tag.done above (their hex is identical); Expired and Unset get their
+        own variants since nothing else in the palette matches.
+    -->
+    <Style Selector="Border.tag.exp-expired">
+        <Setter Property="Background" Value="#fdecea" />
+    </Style>
+    <Style Selector="Border.tag.exp-expired > TextBlock">
+        <Setter Property="Foreground" Value="#c0392b" />
+    </Style>
+
+    <Style Selector="Border.tag.exp-unset">
+        <Setter Property="Background" Value="#eef0f3" />
+    </Style>
+    <Style Selector="Border.tag.exp-unset > TextBlock">
+        <Setter Property="Foreground" Value="#5a6573" />
+    </Style>
+
     <!-- Movement statement: stock in reads green, stock out reads red. -->
     <Style Selector="TextBlock.td.move-in">
         <Setter Property="Foreground" Value="#1e7e34" />

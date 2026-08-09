@@ -154,6 +154,9 @@ public sealed partial class ShellViewModel : ViewModelBase
             case "suppliers":
                 return _services.GetRequiredService<SuppliersViewModel>();
 
+            case "expiry":
+                return _services.GetRequiredService<ExpiryViewModel>();
+
             default:
                 return null;
         }
