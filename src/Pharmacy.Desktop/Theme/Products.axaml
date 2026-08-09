@@ -1,0 +1,58 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        The batch cards inside the product editor — port of the .qty-row block
+        in resources/views/dashboard/products/edit.blade.php (its styles are
+        inline in the Blade template there, not in dashboard.css).
+    -->
+
+    <!-- .qty-row — one stock batch, a bordered card inside the editor -->
+    <Style Selector="Border.qty-row">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!--
+        Oversold "debt" batch: negative stock owed until the missing purchase
+        invoice is keyed in. Highlighted so the admin can spot and clear it.
+    -->
+    <Style Selector="Border.qty-row.is-debt">
+        <Setter Property="Background" Value="#fffbeb" />
+        <Setter Property="BorderBrush" Value="#f59e0b" />
+    </Style>
+
+    <Style Selector="TextBlock.batch-no">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- "· sold — locked" / "· sold out" -->
+    <Style Selector="TextBlock.batch-state">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- "· oversold — N owed" -->
+    <Style Selector="Border.qty-row.is-debt TextBlock.batch-state">
+        <Setter Property="Foreground" Value="#b45309" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- The two read-only figures under the inputs: remaining and unit price. -->
+    <Style Selector="TextBlock.derived">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.qty-row.is-debt TextBlock.derived">
+        <Setter Property="Foreground" Value="#b45309" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+</Styles>

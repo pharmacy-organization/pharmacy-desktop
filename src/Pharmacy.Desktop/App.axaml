@@ -26,5 +26,11 @@
         <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Cards.axaml" />
         <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Auth.axaml" />
         <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Shell.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Dashboard.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Tables.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Forms.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Modal.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Products.axaml" />
+        <StyleInclude Source="avares://Pharmacy.Desktop/Theme/Stats.axaml" />
     </Application.Styles>
 </Application>

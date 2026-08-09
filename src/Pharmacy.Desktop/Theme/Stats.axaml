@@ -1,0 +1,217 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Pharmacy.Desktop.Controls">
+    <!--
+        Port of the STAT CARD and filter-bar blocks in public/css/dashboard.css
+        — the KPI tiles the reports open with, and the period toggles above
+        them.
+
+        Two classes the Blade markup uses have no CSS rule anywhere in the web
+        app (.stat-sub and .delta), so on the web they render as plain body
+        text. They are styled here, because a percent delta with no colour
+        reads as noise next to a number. If the web ever styles them, match
+        these values rather than inventing new ones.
+    -->
+
+    <!-- ══ STAT CARD ═════════════════════════════════════════ -->
+    <Style Selector="Border.stat-card">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="Padding" Value="22" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowSm}" />
+        <Setter Property="RenderTransform" Value="translateY(0px)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.stat-card:pointerover">
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowMd}" />
+        <Setter Property="RenderTransform" Value="translateY(-2px)" />
+    </Style>
+
+    <!-- .stat-ico — 44px tinted square, one per accent -->
+    <Style Selector="Border.stat-ico">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.stat-ico > c|Icon">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.stat-ico.b">
+        <Setter Property="Background" Value="{DynamicResource BlueLight}" />
+    </Style>
+    <Style Selector="Border.stat-ico.b > c|Icon">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="Border.stat-ico.g">
+        <Setter Property="Background" Value="{DynamicResource GreenLight}" />
+    </Style>
+    <Style Selector="Border.stat-ico.g > c|Icon">
+        <Setter Property="Foreground" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <Style Selector="Border.stat-ico.p">
+        <Setter Property="Background" Value="#f3e8fb" />
+    </Style>
+    <Style Selector="Border.stat-ico.p > c|Icon">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBeauty}" />
+    </Style>
+
+    <Style Selector="Border.stat-ico.o">
+        <Setter Property="Background" Value="#fdece4" />
+    </Style>
+    <Style Selector="Border.stat-ico.o > c|Icon">
+        <Setter Property="Foreground" Value="{DynamicResource AccentPain}" />
+    </Style>
+
+    <!-- ── the text ramp ───────────────────────────────────── -->
+    <Style Selector="TextBlock.stat-label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LineHeight" Value="21" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- CSS: 28px/800, line-height 1.1 -->
+    <Style Selector="TextBlock.stat-value">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="LineHeight" Value="31" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+
+    <!-- Danger / warning variants for the out-of-stock and low-stock counts. -->
+    <Style Selector="TextBlock.stat-value.danger">
+        <Setter Property="Foreground" Value="#c0392b" />
+    </Style>
+    <Style Selector="TextBlock.stat-value.warn">
+        <Setter Property="Foreground" Value="#b7791f" />
+    </Style>
+
+    <Style Selector="TextBlock.stat-sub">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="19" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- ── .delta — percent change pill ────────────────────── -->
+    <Style Selector="Border.delta">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.delta > TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="19" />
+    </Style>
+
+    <Style Selector="Border.delta.up">
+        <Setter Property="Background" Value="{DynamicResource GreenLight}" />
+    </Style>
+    <Style Selector="Border.delta.up > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <Style Selector="Border.delta.down">
+        <Setter Property="Background" Value="#fdece4" />
+    </Style>
+    <Style Selector="Border.delta.down > TextBlock">
+        <Setter Property="Foreground" Value="#c0392b" />
+    </Style>
+
+    <!-- ══ FILTER BAR ════════════════════════════════════════ -->
+    <!--
+        .filter-btn — dashed at rest, solid on hover, filled when selected.
+        Avalonia has no border-style, so the dashed edge is a DashStyle on a
+        Border's own pen — which Border does not expose. The resting state is
+        therefore a 1.5px solid green border at reduced opacity, which reads
+        the same at a glance; the selected state is exact.
+    -->
+    <Style Selector="Button.filter-btn">
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.filter-btn /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GreenFade}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.filter-btn:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Green}" />
+    </Style>
+    <Style Selector="Button.filter-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Green}" />
+    </Style>
+
+    <Style Selector="Button.filter-btn.is-active">
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.filter-btn.is-active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Green}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Green}" />
+    </Style>
+
+    <!--
+        .filter-clear — the "Clear" button that drops the date and the preset.
+        Same dashed-at-rest treatment as .filter-btn in red, and the same
+        substitution: a solid border at reduced opacity stands in for the dash.
+    -->
+    <Style Selector="Button.filter-clear">
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.filter-clear /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerFade}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.filter-clear:pointerover">
+        <Setter Property="Foreground" Value="#dc2626" />
+    </Style>
+    <Style Selector="Button.filter-clear:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="#dc2626" />
+    </Style>
+</Styles>

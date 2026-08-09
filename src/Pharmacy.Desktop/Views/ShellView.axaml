@@ -158,25 +158,34 @@
                 </Grid>
             </Border>
 
-            <!-- content host: real pages land here as they are ported -->
+            <!-- content host: the ViewLocator resolves CurrentPage to its view -->
             <Border Classes="dash-content">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                    <Border Background="{DynamicResource White}"
-                            BorderBrush="{DynamicResource Border}"
-                            BorderThickness="1"
-                            CornerRadius="{DynamicResource RadiusCard}"
-                            BoxShadow="{DynamicResource ShadowSm}"
-                            Padding="28"
-                            VerticalAlignment="Top">
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{Binding Heading}"
-                                       FontSize="20" FontWeight="Bold"
-                                       Foreground="{DynamicResource Text}" />
-                            <TextBlock Foreground="{DynamicResource TextMuted}"
-                                       TextWrapping="Wrap"
-                                       Text="This screen has not been ported yet. The shell, navigation and permission filtering are live — page content lands as each feature is built." />
-                        </StackPanel>
-                    </Border>
+                    <Panel>
+                        <ContentControl Content="{Binding CurrentPage}"
+                                        IsVisible="{Binding CurrentPage,
+                                                    Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                        <!-- Shown for nav entries whose screen is not ported yet. -->
+                        <Border Background="{DynamicResource White}"
+                                BorderBrush="{DynamicResource Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource RadiusCard}"
+                                BoxShadow="{DynamicResource ShadowSm}"
+                                Padding="28"
+                                VerticalAlignment="Top"
+                                IsVisible="{Binding CurrentPage,
+                                            Converter={x:Static ObjectConverters.IsNull}}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="{Binding Heading}"
+                                           FontSize="20" FontWeight="Bold"
+                                           Foreground="{DynamicResource Text}" />
+                                <TextBlock Foreground="{DynamicResource TextMuted}"
+                                           TextWrapping="Wrap"
+                                           Text="This screen has not been ported yet. The shell, navigation and permission filtering are live — page content lands as each feature is built." />
+                            </StackPanel>
+                        </Border>
+                    </Panel>
                 </ScrollViewer>
             </Border>
         </DockPanel>

@@ -1,0 +1,497 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:cat="using:Pharmacy.Core.Catalog"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="900"
+             x:Class="Pharmacy.Desktop.Views.ProductsView"
+             x:DataType="vm:ProductsViewModel">
+    <!--
+        Port of resources/views/dashboard/products/index.blade.php plus the edit
+        page's product fields and batch grid, folded into one modal. Styles:
+        Theme/Tables.axaml, Theme/Forms.axaml, Theme/Modal.axaml,
+        Theme/Products.axaml.
+
+        Eleven columns do not fit the shell's minimum width, so the table sits
+        in its own horizontal ScrollViewer — the desktop form of the Blade
+        wrapper's `overflow-x: auto`.
+
+        See ProductsViewModel for what is deliberately not ported (image upload,
+        CSV import, multi-row create, the Add-quantities builder).
+    -->
+
+    <!-- Root Panel: page content, with the two dialogs stacked over it. -->
+    <Panel>
+        <StackPanel Spacing="22">
+
+            <!-- session('status') / session('error') -->
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <!-- @can('products.create') -->
+            <Button Classes="btn-solid" Content="+ New product"
+                    HorizontalAlignment="Left"
+                    IsVisible="{Binding CanCreate}"
+                    Command="{Binding NewProductCommand}" />
+
+            <!-- ══ LISTING ═══════════════════════════════════ -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="All products"
+                                       VerticalAlignment="Center" />
+
+                            <Button Grid.Column="1" Classes="chip-toggle" Margin="0,0,10,0"
+                                    Classes.is-active="{Binding LowStockOnly}"
+                                    Command="{Binding ToggleLowStockCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Classes="chip-dot" />
+                                    <TextBlock Text="{Binding LowStockLabel}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <ComboBox Grid.Column="2" Classes="ctrl" Width="200" Margin="0,0,10,0"
+                                      ItemsSource="{Binding CompanyFilterOptions}"
+                                      SelectedItem="{Binding CompanyFilter}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate DataType="vm:LookupOption">
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <!-- DataTables' global filter box -->
+                            <TextBox Grid.Column="3" Classes="ctrl" Width="220"
+                                     Text="{Binding SearchText}"
+                                     PlaceholderText="Search products…" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <StackPanel MinWidth="1360">
+
+                            <!-- header row -->
+                            <Border Classes="tbl-head">
+                                <Grid ColumnDefinitions="110,*,160,160,80,90,110,120,120,120,170">
+                                    <Button Grid.Column="0" Classes="th-sort"
+                                            Command="{Binding SortByCommand}" CommandParameter="code">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="CODE" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding CodeSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="1" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="name">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="PRODUCT" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="formula">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="FORMULA" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding FormulaSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="3" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="company">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="COMPANY" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding CompanySortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="4" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="batches">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="BATCHES" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding BatchesSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="5" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="quantity">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="QTY" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding QuantitySortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="6" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="remaining">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="REMAINING" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding RemainingSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <TextBlock Grid.Column="7" Classes="th" Text="LOW STOCK AT" Margin="16,0,0,0" />
+
+                                    <Button Grid.Column="8" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="amount">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="AMOUNT" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding AmountSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="9" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="cost">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="COST" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding CostSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <TextBlock Grid.Column="10" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <!-- body rows -->
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="cat:ProductRow">
+                                        <Border Classes="tbl-row">
+                                            <Grid ColumnDefinitions="110,*,160,160,80,90,110,120,120,120,170">
+                                                <TextBlock Grid.Column="0" Classes="td u-mail"
+                                                           Text="{Binding CodeDisplay}" />
+
+                                                <TextBlock Grid.Column="1" Classes="td u-name"
+                                                           Text="{Binding Name}" Margin="16,0,0,0" />
+
+                                                <TextBlock Grid.Column="2" Classes="td u-mail"
+                                                           Text="{Binding FormulaDisplay}" Margin="16,0,0,0" />
+
+                                                <TextBlock Grid.Column="3" Classes="td u-mail"
+                                                           Text="{Binding CompanyDisplay}" Margin="16,0,0,0" />
+
+                                                <TextBlock Grid.Column="4" Classes="td"
+                                                           Text="{Binding BatchCount}" Margin="16,0,0,0" />
+
+                                                <TextBlock Grid.Column="5" Classes="td"
+                                                           Text="{Binding Quantity}" Margin="16,0,0,0" />
+
+                                                <TextBlock Grid.Column="6" Classes="td"
+                                                           Text="{Binding Remaining}" Margin="16,0,0,0" />
+
+                                                <!-- threshold, with the red "low" badge when under it -->
+                                                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6"
+                                                            Margin="16,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Classes="td"
+                                                               Text="{Binding EffectiveLowStockThreshold}" />
+                                                    <Border Classes="tag low" IsVisible="{Binding IsLowStock}">
+                                                        <TextBlock Text="low" />
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="8" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding Amount, StringFormat='{}{0:N2}'}" />
+
+                                                <TextBlock Grid.Column="9" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding CostAmount, StringFormat='{}{0:N2}'}" />
+
+                                                <StackPanel Grid.Column="10" Orientation="Horizontal" Spacing="8"
+                                                            Margin="16,0,0,0" VerticalAlignment="Center">
+                                                    <Button Classes="btn-blue-sm" Content="Edit"
+                                                            IsVisible="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).CanUpdate}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).EditCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Classes="btn-danger-sm" Content="Delete"
+                                                            IsVisible="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).CanDelete}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).ConfirmDeleteCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}"
+                               Text="No products match your search." />
+
+                    <!-- DataTables footer -->
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous"
+                                        IsEnabled="{Binding CanGoPrevious}"
+                                        Command="{Binding PreviousPageCommand}" />
+
+                                <!-- numbered pages -->
+                                <ItemsControl ItemsSource="{Binding Pages}"
+                                              IsVisible="{Binding ShowPager}"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page"
+                                                    Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Classes="btn-soft" Content="Next"
+                                        IsEnabled="{Binding CanGoNext}"
+                                        Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ EDITOR DIALOG ═════════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsEditorOpen}">
+            <Border Classes="modal-box xl">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="{Binding EditorTitle}" />
+                            <Button Grid.Column="1" Classes="modal-x"
+                                    Command="{Binding CloseEditorCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- The batch list grows without bound, so the body scrolls. -->
+                    <ScrollViewer MaxHeight="520" HorizontalScrollBarVisibility="Disabled">
+                        <Border Classes="modal-body">
+                            <StackPanel Spacing="18">
+
+                                <!-- ── product fields (form-grid- -4 on the web) ── -->
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                                      ColumnSpacing="16" RowSpacing="14">
+
+                                    <StackPanel Grid.Row="0" Grid.Column="0">
+                                        <TextBlock Classes="field-label" Text="Name" />
+                                        <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNameError}"
+                                                 Text="{Binding EditorName}" />
+                                        <TextBlock Classes="field-error" IsVisible="{Binding HasNameError}"
+                                                   Text="{Binding NameError}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="1">
+                                        <TextBlock Classes="field-label">
+                                            <Run Text="Code" />
+                                            <Run Classes="field-hint" Text="(barcode; optional)" />
+                                        </TextBlock>
+                                        <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasCodeError}"
+                                                 Text="{Binding EditorCode}" />
+                                        <TextBlock Classes="field-error" IsVisible="{Binding HasCodeError}"
+                                                   Text="{Binding CodeError}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="0">
+                                        <TextBlock Classes="field-label">
+                                            <Run Text="Company" />
+                                            <Run Classes="field-hint" Text="(optional)" />
+                                        </TextBlock>
+                                        <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding CompanyOptions}"
+                                                  SelectedItem="{Binding EditorCompany}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate DataType="vm:LookupOption">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="1">
+                                        <TextBlock Classes="field-label">
+                                            <Run Text="Formula" />
+                                            <Run Classes="field-hint" Text="(optional)" />
+                                        </TextBlock>
+                                        <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding FormulaOptions}"
+                                                  SelectedItem="{Binding EditorFormula}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate DataType="vm:LookupOption">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="0">
+                                        <TextBlock Classes="field-label">
+                                            <Run Text="Low stock at" />
+                                            <Run Classes="field-hint" Text="{Binding LowStockHint}" />
+                                        </TextBlock>
+                                        <TextBox Classes="ctrl" Text="{Binding EditorLowStockThreshold}" />
+                                    </StackPanel>
+
+                                    <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                              Classes="field-check"
+                                              Content="Also sell loose (per unit / tablet)"
+                                              IsChecked="{Binding EditorAllowsLooseSale}" />
+                                </Grid>
+
+                                <!-- ── batches ─────────────────────────────── -->
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="panel-title"
+                                                   Text="Quantity batches" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="btn-soft" Content="+ Add batch"
+                                                Command="{Binding AddBatchCommand}" />
+                                    </Grid>
+
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasBatchError}"
+                                               Text="{Binding BatchError}" />
+
+                                    <ItemsControl ItemsSource="{Binding Batches}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Vertical" Spacing="10" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:BatchEditorViewModel">
+                                                <Border Classes="qty-row" Classes.is-debt="{Binding IsDebt}">
+                                                    <StackPanel Spacing="12">
+                                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                                            <TextBlock Grid.Column="0" Classes="batch-no"
+                                                                       Text="Batch" />
+                                                            <TextBlock Grid.Column="1" Classes="batch-state"
+                                                                       Margin="6,0,0,0"
+                                                                       IsVisible="{Binding HasState}"
+                                                                       Text="{Binding StateLabel}" />
+                                                            <!-- A batch is removable until something is sold from it. -->
+                                                            <Button Grid.Column="3" Classes="btn-soft" Content="Remove"
+                                                                    IsEnabled="{Binding CanRemove}"
+                                                                    Command="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).RemoveBatchCommand}"
+                                                                    CommandParameter="{Binding}" />
+                                                        </Grid>
+
+                                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12" RowSpacing="12"
+                                                              RowDefinitions="Auto,Auto">
+                                                            <StackPanel Grid.Row="0" Grid.Column="0">
+                                                                <TextBlock Classes="field-label" Text="Quantity (packs)" />
+                                                                <TextBox Classes="ctrl" Text="{Binding Quantity}" />
+                                                                <TextBlock Classes="derived"
+                                                                           Text="{Binding RemainingPreview, StringFormat='remaining after save: {0}'}" />
+                                                            </StackPanel>
+
+                                                            <StackPanel Grid.Row="0" Grid.Column="1">
+                                                                <TextBlock Classes="field-label" Text="Cost price" />
+                                                                <TextBox Classes="ctrl" Text="{Binding CostPrice}" />
+                                                            </StackPanel>
+
+                                                            <StackPanel Grid.Row="0" Grid.Column="2">
+                                                                <TextBlock Classes="field-label">
+                                                                    <Run Text="Retail price" />
+                                                                    <Run Classes="field-hint" Text="(per pack)" />
+                                                                </TextBlock>
+                                                                <TextBox Classes="ctrl" Text="{Binding RetailPrice}" />
+                                                            </StackPanel>
+
+                                                            <StackPanel Grid.Row="1" Grid.Column="0">
+                                                                <TextBlock Classes="field-label" Text="Expiry" />
+                                                                <CalendarDatePicker SelectedDate="{Binding Expiry}"
+                                                                                    HorizontalAlignment="Stretch" />
+                                                            </StackPanel>
+
+                                                            <!--
+                                                                Loose fields appear only when the product sells
+                                                                per unit, as the web form's .loose-field rows do.
+                                                            -->
+                                                            <StackPanel Grid.Row="1" Grid.Column="1"
+                                                                        IsVisible="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).EditorAllowsLooseSale}">
+                                                                <TextBlock Classes="field-label">
+                                                                    <Run Text="Units per pack" />
+                                                                    <Run Classes="field-hint" Text="(tablets/leaf)" />
+                                                                </TextBlock>
+                                                                <TextBox Classes="ctrl" Text="{Binding UnitsPerPack}" />
+                                                                <TextBlock Classes="derived"
+                                                                           Text="{Binding UnitPricePreview, StringFormat='unit price: {0:N2}'}" />
+                                                            </StackPanel>
+
+                                                            <StackPanel Grid.Row="1" Grid.Column="2"
+                                                                        IsVisible="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).EditorAllowsLooseSale}">
+                                                                <TextBlock Classes="field-label">
+                                                                    <Run Text="Loose remaining" />
+                                                                    <Run Classes="field-hint" Text="(from opened packs)" />
+                                                                </TextBlock>
+                                                                <!-- A debt batch's negative pool is display-only. -->
+                                                                <TextBox Classes="ctrl" Text="{Binding LooseRemaining}"
+                                                                         IsEnabled="{Binding !IsDebt}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel"
+                                    Command="{Binding CloseEditorCommand}" />
+                            <Button Classes="btn-solid" Content="{Binding EditorSubmitLabel}"
+                                    Command="{Binding SaveCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE CONFIRMATION ═══════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete product?" />
+                            <Button Grid.Column="1" Classes="modal-x"
+                                    Command="{Binding CancelDeleteCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <TextBlock Classes="modal-text" Text="{Binding DeletePrompt}" />
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel"
+                                    Command="{Binding CancelDeleteCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete"
+                                    Command="{Binding DeleteCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

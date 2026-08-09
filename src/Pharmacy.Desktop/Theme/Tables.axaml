@@ -1,0 +1,261 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Port of the TABLE and .tag blocks in public/css/dashboard.css, used by
+        every admin listing screen.
+
+        HTML gives a table its column alignment for free; Avalonia has no
+        <table>, so a listing is an ItemsControl of rows and the header and the
+        rows share one ColumnDefinitions string. That string lives in the view,
+        not here — it is per-screen data, not styling.
+
+        CSS text-transform has no Avalonia equivalent, so header captions are
+        written already uppercased in the view.
+    -->
+
+    <!-- ══ HEADER ROW ════════════════════════════════════════ -->
+    <!-- .tbl th — 12px/700 muted caps over a hairline rule -->
+    <Style Selector="Border.tbl-head">
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+
+    <Style Selector="TextBlock.th">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="0.4" />
+        <Setter Property="LineHeight" Value="19" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--
+        A sortable header. DataTables makes the whole <th> clickable, so this is
+        a Button wearing the .th type ramp with all of Fluent's chrome removed.
+    -->
+    <Style Selector="Button.th-sort">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.th-sort /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.th-sort:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.th-sort:pointerover TextBlock.th">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <!-- The ▲/▼ marker; blank when the table is not sorted on that column. -->
+    <Style Selector="TextBlock.th-glyph">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ══ BODY ROWS ═════════════════════════════════════════ -->
+    <!-- .tbl td — 14px cells, hairline rule, .tbl tbody tr:hover tint -->
+    <Style Selector="Border.tbl-row">
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.tbl-row:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+    </Style>
+
+    <!-- .tbl tr:last-child td { border-bottom: none } -->
+    <Style Selector="Border.tbl-row.is-last">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="TextBlock.td">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="22" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- .u-name / .u-mail — the strong + muted pairing used inside cells -->
+    <Style Selector="TextBlock.td.u-name">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.td.u-mail">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    </Style>
+
+    <!-- Shown in place of the rows when a search matches nothing. -->
+    <Style Selector="TextBlock.tbl-empty">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,28" />
+    </Style>
+
+    <!-- ══ TAG ═══════════════════════════════════════════════ -->
+    <!-- .tag — pill badge; .muted is the inactive variant -->
+    <Style Selector="Border.tag">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="Background" Value="{DynamicResource BlueLight}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tag > TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="19" />
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="Border.tag.muted">
+        <Setter Property="Background" Value="{DynamicResource SurfaceCnt}" />
+    </Style>
+    <Style Selector="Border.tag.muted > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    </Style>
+
+    <Style Selector="Border.tag.green">
+        <Setter Property="Background" Value="{DynamicResource GreenLight}" />
+    </Style>
+    <Style Selector="Border.tag.green > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <!-- The "low" badge the products listing puts beside the reorder level. -->
+    <Style Selector="Border.tag.low">
+        <Setter Property="Background" Value="#fee2e2" />
+    </Style>
+    <Style Selector="Border.tag.low > TextBlock">
+        <Setter Property="Foreground" Value="#b91c1c" />
+    </Style>
+
+    <!-- .tag.b-warn — the amber middle band of the inventory stock badge. -->
+    <Style Selector="Border.tag.warn">
+        <Setter Property="Background" Value="#fdf0d5" />
+    </Style>
+    <Style Selector="Border.tag.warn > TextBlock">
+        <Setter Property="Foreground" Value="#b7791f" />
+    </Style>
+
+    <!--
+        Order status pills. These four carry their colours inline in
+        SaleController::statusBadge() rather than through a CSS class, so the
+        hex values below are that method's, copied exactly — not the .tag
+        palette above, which is close but not the same.
+    -->
+    <Style Selector="Border.tag.done">
+        <Setter Property="Background" Value="#e6f4ea" />
+    </Style>
+    <Style Selector="Border.tag.done > TextBlock">
+        <Setter Property="Foreground" Value="#1e7e34" />
+    </Style>
+
+    <Style Selector="Border.tag.part">
+        <Setter Property="Background" Value="#fef3c7" />
+    </Style>
+    <Style Selector="Border.tag.part > TextBlock">
+        <Setter Property="Foreground" Value="#92400e" />
+    </Style>
+
+    <Style Selector="Border.tag.ret">
+        <Setter Property="Background" Value="#fde2e1" />
+    </Style>
+    <Style Selector="Border.tag.ret > TextBlock">
+        <Setter Property="Foreground" Value="#b91c1c" />
+    </Style>
+
+    <Style Selector="Border.tag.hold">
+        <Setter Property="Background" Value="#fff4e5" />
+    </Style>
+    <Style Selector="Border.tag.hold > TextBlock">
+        <Setter Property="Foreground" Value="#b9770e" />
+    </Style>
+
+    <!-- The second pill an online-paid order carries. -->
+    <Style Selector="Border.tag.online">
+        <Setter Property="Background" Value="#e0edff" />
+    </Style>
+    <Style Selector="Border.tag.online > TextBlock">
+        <Setter Property="Foreground" Value="#1d4ed8" />
+    </Style>
+
+    <!-- Movement statement: stock in reads green, stock out reads red. -->
+    <Style Selector="TextBlock.td.move-in">
+        <Setter Property="Foreground" Value="#1e7e34" />
+    </Style>
+    <Style Selector="TextBlock.td.move-out">
+        <Setter Property="Foreground" Value="#c0392b" />
+    </Style>
+
+    <!-- ══ PAGING ════════════════════════════════════════════ -->
+    <!--
+        DataTables' footer: the "Showing x to y of z" line on the left, then
+        Previous, the numbered pages, and Next on the right.
+    -->
+    <Style Selector="TextBlock.dt-info">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- One numbered page button; .is-active is the page you are on. -->
+    <Style Selector="Button.dt-page">
+        <Setter Property="MinWidth" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.dt-page /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.dt-page:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.dt-page:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <Style Selector="Button.dt-page.is-active">
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.dt-page.is-active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.dt-page.is-active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BlueDark}" />
+    </Style>
+</Styles>

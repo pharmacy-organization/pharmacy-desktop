@@ -1,0 +1,576 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:sales="using:Pharmacy.Core.Sales"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="900"
+             x:Class="Pharmacy.Desktop.Views.SalesView"
+             x:DataType="vm:SalesViewModel">
+    <!--
+        Port of resources/views/dashboard/sales/index.blade.php, show.blade.php
+        and the return dialog in public/js/returns.js.
+        Styles: Theme/Tables.axaml, Theme/Forms.axaml, Theme/Stats.axaml,
+        Theme/Modal.axaml.
+
+        List and detail swap in place, as on the stock-invoices screen — a
+        desktop shell has no second URL to navigate to.
+
+        The "+ New sale (POS)" button of the web index is absent: it links to
+        the till screen, which is not ported yet.
+    -->
+
+    <Panel>
+        <StackPanel Spacing="22">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <!-- ══ LIST ══════════════════════════════════════ -->
+            <Border Classes="panel" IsVisible="{Binding !IsDetailOpen}">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="All orders"
+                                       VerticalAlignment="Center" />
+
+                            <!-- .sales-filters — date, the two presets, Clear -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                        Margin="18,0,0,0" VerticalAlignment="Center">
+                                <CalendarDatePicker Width="180"
+                                                    SelectedDate="{Binding FilterDate}"
+                                                    PlaceholderText="Any date" />
+
+                                <ItemsControl ItemsSource="{Binding Periods}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:OrderPeriodOption">
+                                            <Button Classes="filter-btn"
+                                                    Classes.is-active="{Binding IsActive}"
+                                                    Content="{Binding Label}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:SalesViewModel)DataContext).SelectPeriodCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Classes="filter-clear" Content="Clear"
+                                        Command="{Binding ClearFiltersCommand}" />
+                            </StackPanel>
+
+                            <!-- DataTables' global filter box -->
+                            <TextBox Grid.Column="2" Classes="ctrl" Width="240"
+                                     Text="{Binding SearchText}"
+                                     PlaceholderText="Search orders…" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <StackPanel MinWidth="1120">
+
+                            <!-- header row -->
+                            <Border Classes="tbl-head">
+                                <Grid ColumnDefinitions="*,180,80,130,180,150,180,120">
+                                    <Button Grid.Column="0" Classes="th-sort"
+                                            Command="{Binding SortByCommand}" CommandParameter="reference">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="REFERENCE" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding ReferenceSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <TextBlock Grid.Column="1" Classes="th" Text="CUSTOMER" Margin="16,0,0,0" />
+
+                                    <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="items">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="ITEMS" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding ItemsSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="3" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="total">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="TOTAL" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding TotalSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <TextBlock Grid.Column="4" Classes="th" Text="STATUS" Margin="16,0,0,0" />
+
+                                    <Button Grid.Column="5" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="cashier">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="CASHIER" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding CashierSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="6" Classes="th-sort" Margin="16,0,0,0"
+                                            Command="{Binding SortByCommand}" CommandParameter="created">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="th" Text="PLACED" />
+                                            <TextBlock Classes="th-glyph" Text="{Binding CreatedSortGlyph}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <TextBlock Grid.Column="7" Classes="th" Text="ACTION" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <!-- body rows -->
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="sales:OrderRow">
+                                        <Border Classes="tbl-row">
+                                            <Grid ColumnDefinitions="*,180,80,130,180,150,180,120">
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                    <TextBlock Classes="td u-name" Text="{Binding Reference}" />
+
+                                                    <!--
+                                                        The Products column of the web table, which
+                                                        DataTables reveals only while a search is
+                                                        running. Here it is a second line under the
+                                                        reference rather than a column of its own, so
+                                                        showing it does not reflow the table.
+                                                    -->
+                                                    <TextBlock Classes="td u-mail"
+                                                               Text="{Binding ProductsDisplay}"
+                                                               TextWrapping="Wrap"
+                                                               IsVisible="{Binding $parent[ItemsControl].((vm:SalesViewModel)DataContext).ShowProducts}" />
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="1" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding CustomerDisplay}" />
+
+                                                <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding ItemCount}" />
+
+                                                <TextBlock Grid.Column="3" Classes="td u-name" Margin="16,0,0,0"
+                                                           Text="{Binding Total, StringFormat='Rs {0:N2}'}" />
+
+                                                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6"
+                                                            Margin="16,0,0,0" VerticalAlignment="Center">
+                                                    <Border Classes="tag"
+                                                            Classes.done="{Binding IsCompleted}"
+                                                            Classes.part="{Binding IsPartiallyReturned}"
+                                                            Classes.ret="{Binding IsReturned}"
+                                                            Classes.hold="{Binding IsHeld}">
+                                                        <TextBlock Text="{Binding StatusLabel}" />
+                                                    </Border>
+
+                                                    <Border Classes="tag online"
+                                                            IsVisible="{Binding IsOnlinePayment}">
+                                                        <TextBlock Text="Online" />
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="5" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding CashierDisplay}" />
+
+                                                <TextBlock Grid.Column="6" Classes="td u-mail" Margin="16,0,0,0"
+                                                           Text="{Binding CreatedDisplay}" />
+
+                                                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6"
+                                                            Margin="16,0,0,0" VerticalAlignment="Center">
+                                                    <Button Classes="btn-green-sm" Content="View"
+                                                            Command="{Binding $parent[ItemsControl].((vm:SalesViewModel)DataContext).ViewCommand}"
+                                                            CommandParameter="{Binding}" />
+
+                                                    <Button Classes="btn-danger-sm" Content="Return"
+                                                            Command="{Binding $parent[ItemsControl].((vm:SalesViewModel)DataContext).ReturnOrderCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <Button.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="CanReturn" />
+                                                                <Binding Path="$parent[ItemsControl].((vm:SalesViewModel)DataContext).CanRefund" />
+                                                            </MultiBinding>
+                                                        </Button.IsVisible>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}"
+                                       Text="No orders match your search." />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- DataTables footer -->
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous"
+                                        IsEnabled="{Binding CanGoPrevious}"
+                                        Command="{Binding PreviousPageCommand}" />
+
+                                <ItemsControl ItemsSource="{Binding Pages}"
+                                              IsVisible="{Binding ShowPager}"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page"
+                                                    Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:SalesViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Classes="btn-soft" Content="Next"
+                                        IsEnabled="{Binding CanGoNext}"
+                                        Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ══ DETAIL ════════════════════════════════════ -->
+            <StackPanel Spacing="22" IsVisible="{Binding IsDetailOpen}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Button Grid.Column="0" Classes="btn-soft" Content="← Back to orders"
+                            Command="{Binding CloseDetailCommand}" />
+
+                    <Button Grid.Column="2" Classes="btn-danger-sm" Content="Return items"
+                            IsVisible="{Binding IsDetailRefundable}"
+                            Command="{Binding ReturnOrderCommand}"
+                            CommandParameter="{Binding DetailOrder}" />
+                </Grid>
+
+                <!-- order summary -->
+                <Border Classes="panel">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0" Classes="panel-title" Text="Order summary"
+                                           VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                            VerticalAlignment="Center"
+                                            DataContext="{Binding DetailOrder}">
+                                    <Border Classes="tag"
+                                            Classes.done="{Binding IsCompleted}"
+                                            Classes.part="{Binding IsPartiallyReturned}"
+                                            Classes.ret="{Binding IsReturned}"
+                                            Classes.hold="{Binding IsHeld}">
+                                        <TextBlock Text="{Binding StatusLabel}" />
+                                    </Border>
+
+                                    <Border Classes="tag online" IsVisible="{Binding IsOnlinePayment}">
+                                        <TextBlock Text="Online" />
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="panel-body">
+                            <Grid ColumnDefinitions="*,*,*,*" DataContext="{Binding DetailOrder}">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="th" Text="REFERENCE" />
+                                    <TextBlock Classes="td u-name" Text="{Binding Reference}" Margin="0,3,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="th" Text="PLACED" />
+                                    <TextBlock Classes="td u-name" Text="{Binding CreatedDisplay}" Margin="0,3,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Classes="th" Text="CUSTOMER" />
+                                    <TextBlock Classes="td u-name" Text="{Binding CustomerDisplay}" Margin="0,3,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3">
+                                    <TextBlock Classes="th" Text="CASHIER" />
+                                    <TextBlock Classes="td u-name" Text="{Binding CashierDisplay}" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- items -->
+                <Border Classes="panel">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <TextBlock Classes="panel-title" Text="{Binding ItemsHeading}" />
+                        </Border>
+
+                        <Border Classes="tbl-head">
+                            <Grid ColumnDefinitions="*,130,90,110,130,110">
+                                <TextBlock Grid.Column="0" Classes="th" Text="PRODUCT" />
+                                <TextBlock Grid.Column="1" Classes="th" Text="UNIT PRICE" Margin="16,0,0,0"
+                                           TextAlignment="Right" />
+                                <TextBlock Grid.Column="2" Classes="th" Text="QTY" Margin="16,0,0,0"
+                                           TextAlignment="Right" />
+                                <TextBlock Grid.Column="3" Classes="th" Text="RETURNED" Margin="16,0,0,0"
+                                           TextAlignment="Right" />
+                                <TextBlock Grid.Column="4" Classes="th" Text="LINE TOTAL" Margin="16,0,0,0"
+                                           TextAlignment="Right" />
+                                <TextBlock Grid.Column="5" Classes="th" Text="ACTION" Margin="16,0,0,0"
+                                           TextAlignment="Right"
+                                           IsVisible="{Binding ShowItemReturns}" />
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="sales:OrderItemRow">
+                                    <Border Classes="tbl-row">
+                                        <Grid ColumnDefinitions="*,130,90,110,130,110">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="0"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Classes="td u-name" Text="{Binding ProductName}" />
+                                                <TextBlock Classes="td u-mail" Text="{Binding LooseNote}" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="1" Classes="td" Margin="16,0,0,0"
+                                                       TextAlignment="Right"
+                                                       Text="{Binding UnitPrice, StringFormat='Rs {0:N2}'}" />
+
+                                            <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0"
+                                                       TextAlignment="Right" Text="{Binding Quantity}" />
+
+                                            <TextBlock Grid.Column="3" Classes="td" Margin="16,0,0,0"
+                                                       TextAlignment="Right" Text="{Binding ReturnedDisplay}" />
+
+                                            <TextBlock Grid.Column="4" Classes="td u-name" Margin="16,0,0,0"
+                                                       TextAlignment="Right"
+                                                       Text="{Binding LineTotal, StringFormat='Rs {0:N2}'}" />
+
+                                            <Panel Grid.Column="5" Margin="16,0,0,0"
+                                                   IsVisible="{Binding $parent[ItemsControl].((vm:SalesViewModel)DataContext).ShowItemReturns}">
+                                                <Button Classes="btn-danger-sm" Content="Return"
+                                                        HorizontalAlignment="Right"
+                                                        IsVisible="{Binding CanReturn}"
+                                                        Command="{Binding $parent[ItemsControl].((vm:SalesViewModel)DataContext).ReturnItemCommand}"
+                                                        CommandParameter="{Binding}" />
+
+                                                <TextBlock Classes="td u-mail" Text="Returned"
+                                                           HorizontalAlignment="Right"
+                                                           IsVisible="{Binding !CanReturn}" />
+                                            </Panel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- totals block, right-aligned as on the web -->
+                        <Border Classes="modal-foot">
+                            <StackPanel Width="300" HorizontalAlignment="Right" Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Classes="td" Text="Subtotal" />
+                                    <TextBlock Grid.Column="1" Classes="td" Text="{Binding DetailSubtotal}" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Classes="td" Text="{Binding DetailDiscountLabel}" />
+                                    <TextBlock Grid.Column="1" Classes="td" Text="{Binding DetailDiscount}" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding DetailShowTax}">
+                                    <TextBlock Grid.Column="0" Classes="td" Text="{Binding DetailTaxLabel}" />
+                                    <TextBlock Grid.Column="1" Classes="td" Text="{Binding DetailTax}" />
+                                </Grid>
+
+                                <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0"
+                                        Padding="0,12,0,0" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="Total"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="stat-value" Margin="0"
+                                                   FontSize="22" LineHeight="25"
+                                                   Foreground="{DynamicResource Blue}"
+                                                   Text="{Binding DetailTotal}" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- returns -->
+                <Border Classes="panel" IsVisible="{Binding HasReturns}">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0" Classes="panel-title" Text="{Binding ReturnsHeading}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="td u-name" Foreground="#b91c1c"
+                                           Text="{Binding RefundedTotal}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="tbl-head">
+                            <Grid ColumnDefinitions="140,*,150,180,*,130">
+                                <TextBlock Grid.Column="0" Classes="th" Text="REFERENCE" />
+                                <TextBlock Grid.Column="1" Classes="th" Text="ITEMS" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="2" Classes="th" Text="PROCESSED BY" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="3" Classes="th" Text="WHEN" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="4" Classes="th" Text="REASON" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="5" Classes="th" Text="REFUND" Margin="16,0,0,0"
+                                           TextAlignment="Right" />
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Returns}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="sales:OrderReturnRow">
+                                    <Border Classes="tbl-row">
+                                        <Grid ColumnDefinitions="140,*,150,180,*,130">
+                                            <TextBlock Grid.Column="0" Classes="td u-name"
+                                                       Text="{Binding Reference}" />
+
+                                            <ItemsControl Grid.Column="1" Margin="16,0,0,0"
+                                                          VerticalAlignment="Center"
+                                                          ItemsSource="{Binding Items}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="sales:OrderReturnLine">
+                                                        <TextBlock Classes="td" Text="{Binding Display}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0"
+                                                       Text="{Binding UserDisplay}" />
+
+                                            <TextBlock Grid.Column="3" Classes="td u-mail" Margin="16,0,0,0"
+                                                       Text="{Binding CreatedDisplay}" />
+
+                                            <TextBlock Grid.Column="4" Classes="td" Margin="16,0,0,0"
+                                                       Text="{Binding ReasonDisplay}" />
+
+                                            <TextBlock Grid.Column="5" Classes="td u-name" Margin="16,0,0,0"
+                                                       TextAlignment="Right"
+                                                       Text="{Binding TotalAmount, StringFormat='Rs {0:N2}'}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ══ RETURN DIALOG ═════════════════════════════════ -->
+        <!--
+            The SweetAlert2 modal returns.js opens. The refund shown is an
+            estimate; the repository recomputes it from the stored prices when
+            the return is submitted, exactly as the web server does.
+        -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsReturnOpen}">
+            <Border Classes="modal-box wide">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="{Binding ReturnTitle}" />
+                            <Button Grid.Column="1" Classes="modal-x" Content="✕"
+                                    Command="{Binding CloseReturnCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <StackPanel Spacing="14">
+                            <Border Classes="flash err" IsVisible="{Binding HasReturnError}" Margin="0">
+                                <TextBlock Text="{Binding ReturnError}" />
+                            </Border>
+
+                            <StackPanel>
+                                <Border Classes="tbl-head" Padding="0,0,0,10">
+                                    <Grid ColumnDefinitions="*,110,110,100">
+                                        <TextBlock Grid.Column="0" Classes="th" Text="PRODUCT" />
+                                        <TextBlock Grid.Column="1" Classes="th" Text="UNIT PRICE"
+                                                   Margin="10,0,0,0" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="2" Classes="th" Text="RETURNABLE"
+                                                   Margin="10,0,0,0" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="3" Classes="th" Text="RETURN QTY"
+                                                   Margin="10,0,0,0" TextAlignment="Right" />
+                                    </Grid>
+                                </Border>
+
+                                <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding ReturnLines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:ReturnLineViewModel">
+                                                <Border Classes="tbl-row" Padding="0,10">
+                                                    <Grid ColumnDefinitions="*,110,110,100">
+                                                        <StackPanel Grid.Column="0" Orientation="Horizontal"
+                                                                    Spacing="6" VerticalAlignment="Center">
+                                                            <TextBlock Classes="td" Text="{Binding Name}" />
+                                                            <TextBlock Classes="td u-mail" Text="(returned)"
+                                                                       Foreground="#b91c1c"
+                                                                       IsVisible="{Binding IsReturned}" />
+                                                        </StackPanel>
+
+                                                        <TextBlock Grid.Column="1" Classes="td" Margin="10,0,0,0"
+                                                                   TextAlignment="Right"
+                                                                   Text="{Binding UnitPrice, StringFormat='Rs {0:N2}'}" />
+
+                                                        <TextBlock Grid.Column="2" Classes="td" Margin="10,0,0,0"
+                                                                   TextAlignment="Right"
+                                                                   Text="{Binding ReturnableDisplay}" />
+
+                                                        <TextBox Grid.Column="3" Classes="ctrl" Margin="10,0,0,0"
+                                                                 TextAlignment="Right"
+                                                                 IsEnabled="{Binding IsEnabled}"
+                                                                 Text="{Binding Quantity}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Reason (optional)" />
+                                <TextBox Classes="ctrl" MaxLength="255" Text="{Binding ReturnReason}" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0" Classes="td u-name" Text="Estimated refund"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="td u-name"
+                                           Foreground="{DynamicResource Blue}"
+                                           Text="{Binding EstimatedRefund}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel"
+                                    Command="{Binding CloseReturnCommand}" />
+                            <Button Classes="btn-blue-sm" Content="Process return"
+                                    Command="{Binding SubmitReturnCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

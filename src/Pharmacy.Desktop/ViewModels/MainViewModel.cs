@@ -44,7 +44,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
         _session.SignIn(user);
 
-        var shell = new ShellViewModel(user);
+        var shell = new ShellViewModel(_services, user);
         shell.SignedOut += ShowLogin;
         CurrentPage = shell;
     }

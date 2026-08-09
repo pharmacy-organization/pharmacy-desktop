@@ -2,6 +2,13 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Core.Auth;
+using Pharmacy.Core.Catalog;
+using Pharmacy.Core.Customers;
+using Pharmacy.Core.Dashboard;
+using Pharmacy.Core.Inventory;
+using Pharmacy.Core.Purchases;
+using Pharmacy.Core.Sales;
+using Pharmacy.Core.Stock;
 using Pharmacy.Data.Context;
 using Pharmacy.Data.Repositories;
 
@@ -38,6 +45,36 @@ public static class DependencyInjection
 
         services.AddSingleton<IUserAuthRepository, UserAuthRepository>();
         services.AddSingleton<AuthService>();
+
+        services.AddSingleton<IDashboardRepository, DashboardRepository>();
+        services.AddSingleton<DashboardService>();
+
+        services.AddSingleton<ICategoryRepository, CategoryRepository>();
+        services.AddSingleton<CategoryService>();
+
+        services.AddSingleton<ICompanyRepository, CompanyRepository>();
+        services.AddSingleton<CompanyService>();
+
+        services.AddSingleton<IFormulaRepository, FormulaRepository>();
+        services.AddSingleton<FormulaService>();
+
+        services.AddSingleton<IProductRepository, ProductRepository>();
+        services.AddSingleton<ProductService>();
+
+        services.AddSingleton<IStockInvoiceRepository, StockInvoiceRepository>();
+        services.AddSingleton<StockInvoiceService>();
+
+        services.AddSingleton<IInventoryRepository, InventoryRepository>();
+        services.AddSingleton<InventoryService>();
+
+        services.AddSingleton<ISaleRepository, SaleRepository>();
+        services.AddSingleton<SaleService>();
+
+        services.AddSingleton<IPurchaseRepository, PurchaseRepository>();
+        services.AddSingleton<PurchaseService>();
+
+        services.AddSingleton<ICustomerRepository, CustomerRepository>();
+        services.AddSingleton<CustomerService>();
 
         return services;
     }

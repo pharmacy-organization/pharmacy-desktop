@@ -1,0 +1,184 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Port of the dashboard page blocks in public/css/dashboard.css —
+        .hero-banner, .panel and the two action buttons used by
+        resources/views/dashboard/index.blade.php. The sidebar/topbar half of
+        that stylesheet lives in Shell.axaml.
+
+        Reminder: CSS line-height is a ratio, Avalonia's LineHeight is pixels,
+        so every class here that raises FontSize sets its own (size x 1.6).
+    -->
+
+    <!-- ══ HERO BANNER ═══════════════════════════════════════ -->
+    <!--
+        CSS: linear-gradient(120deg, var(- -blue), var(- -green)).
+        A CSS angle maps to the vector (sin, -cos), scaled so its larger
+        component fills the box: 120deg -> (0.87, 0.5) -> (100%, 58%).
+    -->
+    <Style Selector="Border.hero-banner">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="Padding" Value="34,30" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowMd}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,58%">
+                <GradientStop Offset="0" Color="{StaticResource BlueColor}" />
+                <GradientStop Offset="1" Color="{StaticResource GreenColor}" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+
+    <Style Selector="TextBlock.hero-title">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="LineHeight" Value="42" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+        <Setter Property="Margin" Value="0,10,0,6" />
+    </Style>
+
+    <!-- CSS: rgba(255,255,255,.9), max-width 540px -->
+    <Style Selector="TextBlock.hero-sub">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="22" />
+        <Setter Property="Foreground" Value="#e6ffffff" />
+        <Setter Property="MaxWidth" Value="540" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="Border.hero-pill">
+        <Setter Property="Background" Value="#2effffff" />
+        <Setter Property="BorderBrush" Value="#4dffffff" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.hero-pill TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+
+    <!-- .hero-glow — the soft disc bleeding off the top-right corner. -->
+    <Style Selector="Ellipse.hero-glow">
+        <Setter Property="Width" Value="240" />
+        <Setter Property="Height" Value="240" />
+        <Setter Property="Fill" Value="#1affffff" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,-40,-40,0" />
+    </Style>
+
+    <!-- ══ PANEL ═════════════════════════════════════════════ -->
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowSm}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <Style Selector="Border.panel-head">
+        <Setter Property="Padding" Value="22,18" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+
+    <Style Selector="TextBlock.panel-title">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="26" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+
+    <Style Selector="TextBlock.panel-sub">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="21" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+    </Style>
+
+    <Style Selector="Border.panel-body">
+        <Setter Property="Padding" Value="22" />
+    </Style>
+
+    <!-- ══ CHART LEGEND ══════════════════════════════════════ -->
+    <!--
+        Chart.js draws its own legend on the canvas; here it is real controls in
+        the view, so it wraps and themes like everything else. Sizes match the
+        Blade config: boxWidth 12, label colour #64748b.
+    -->
+    <Style Selector="Border.chart-swatch">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.chart-legend">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="#64748b" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Shown in place of the doughnut legend when nothing is in stock. -->
+    <Style Selector="TextBlock.chart-empty">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ══ ALERT ═════════════════════════════════════════════ -->
+    <!-- Same palette as the login screen's error banner (Auth.axaml). -->
+    <Style Selector="Border.panel-alert">
+        <Setter Property="Background" Value="#fdece4" />
+        <Setter Property="BorderBrush" Value="#f6cbb6" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style Selector="Border.panel-alert TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="#b23c12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- ══ ACTION BUTTONS ════════════════════════════════════ -->
+    <Style Selector="Button.btn-solid">
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <!-- Fluent paints Button backgrounds on the inner presenter, not the Button. -->
+    <Style Selector="Button.btn-solid /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.btn-solid:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+    </Style>
+
+    <Style Selector="Button.btn-green-sm">
+        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.btn-green-sm /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Green}" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.btn-green-sm:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GreenDark}" />
+    </Style>
+</Styles>

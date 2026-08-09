@@ -394,4 +394,39 @@
         <Setter Property="Padding" Value="28" />
         <Setter Property="Background" Value="{DynamicResource SurfaceCnt}" />
     </Style>
+
+    <!-- ══ FLASH ═══════════════════════════════════════════ -->
+    <!--
+        .flash — the strip the layout renders above the page for
+        session('status') / session('error'). The web app drops it on the next
+        request; here a page clears it when it next reloads.
+    -->
+    <Style Selector="Border.flash">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="18,14" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.flash TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- .flash-ok -->
+    <Style Selector="Border.flash.ok">
+        <Setter Property="Background" Value="{DynamicResource GreenLight}" />
+        <Setter Property="BorderBrush" Value="#b6e6c9" />
+    </Style>
+    <Style Selector="Border.flash.ok TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GreenDark}" />
+    </Style>
+
+    <!-- .flash-err -->
+    <Style Selector="Border.flash.err">
+        <Setter Property="Background" Value="#fdece4" />
+        <Setter Property="BorderBrush" Value="#f6cbb6" />
+    </Style>
+    <Style Selector="Border.flash.err TextBlock">
+        <Setter Property="Foreground" Value="#b23c12" />
+    </Style>
 </Styles>

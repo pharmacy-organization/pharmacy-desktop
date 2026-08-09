@@ -54,6 +54,19 @@ public static class AppHost
         // email/error left from the previous cashier.
         services.AddTransient<LoginViewModel>();
 
+        // Transient too — the shell disposes a page when navigating away, so a
+        // singleton would hand back a disposed instance on the way back.
+        services.AddTransient<DashboardViewModel>();
+        services.AddTransient<CategoriesViewModel>();
+        services.AddTransient<CompaniesViewModel>();
+        services.AddTransient<FormulasViewModel>();
+        services.AddTransient<ProductsViewModel>();
+        services.AddTransient<StockInvoicesViewModel>();
+        services.AddTransient<InventoryViewModel>();
+        services.AddTransient<SalesViewModel>();
+        services.AddTransient<PurchasesViewModel>();
+        services.AddTransient<CustomersViewModel>();
+
         _services = services.BuildServiceProvider();
     }
 }

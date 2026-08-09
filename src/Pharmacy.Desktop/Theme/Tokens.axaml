@@ -53,6 +53,10 @@
     <SolidColorBrush x:Key="WhiteFade60" Color="#ffffff" Opacity="0.6" />
     <SolidColorBrush x:Key="WhiteFade12" Color="#ffffff" Opacity="0.12" />
     <SolidColorBrush x:Key="BlueFade20" Color="{StaticResource BlueColor}" Opacity="0.2" />
+    <!-- Stands in for the dashed .filter-btn edge; Border exposes no dash style. -->
+    <SolidColorBrush x:Key="GreenFade" Color="{StaticResource GreenColor}" Opacity="0.45" />
+    <!-- The same stand-in for the dashed red edge of .filter-clear. -->
+    <SolidColorBrush x:Key="DangerFade" Color="#dc2626" Opacity="0.45" />
 
     <!-- ── TYPE ────────────────────────────────────────────── -->
     <FontFamily x:Key="FontSans">avares://Pharmacy.Desktop/Assets/Fonts#Public Sans</FontFamily>

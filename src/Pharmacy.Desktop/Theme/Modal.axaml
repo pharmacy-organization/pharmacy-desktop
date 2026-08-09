@@ -1,0 +1,105 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Port of the .exp-modal block in public/css/dashboard.css — the dialog
+        the admin screens use for create forms and delete confirmations.
+
+        CSS `position: fixed; inset: 0` takes the overlay out of the document
+        and pins it to the viewport. Avalonia has no such escape hatch inside a
+        UserControl, so a view puts the overlay Panel as the last child of its
+        root Panel: it stretches over whatever the page occupies. The shell's
+        ScrollViewer sizes page content to at least the viewport, so the
+        backdrop covers the full content area even on a short page.
+
+        `display: none` / `.is-open` becomes IsVisible on the overlay.
+    -->
+
+    <!-- .exp-modal — rgba(15,23,42,.5) scrim, 24px inset -->
+    <Style Selector="Panel.modal-scrim">
+        <Setter Property="Background" Value="#800f172a" />
+    </Style>
+
+    <!-- .exp-modal-box — white card, 480px cap, pinned to the top like `align-items: flex-start` -->
+    <Style Selector="Border.modal-box">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowMd}" />
+        <Setter Property="MaxWidth" Value="480" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="24" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <!--
+        .wide — for a form with more than a field or two. The web modal is
+        capped at 480px because a browser column is narrow and the create form
+        is a fallback for the full edit page; a desktop dialog is the only
+        editor there is, so a multi-field form gets room to breathe.
+    -->
+    <Style Selector="Border.modal-box.wide">
+        <Setter Property="MaxWidth" Value="680" />
+        <Setter Property="MinWidth" Value="520" />
+    </Style>
+
+    <!-- .xl — for an editor with a repeating grid inside it, e.g. product batches. -->
+    <Style Selector="Border.modal-box.xl">
+        <Setter Property="MaxWidth" Value="920" />
+        <Setter Property="MinWidth" Value="760" />
+    </Style>
+
+    <!-- .exp-modal-head -->
+    <Style Selector="Border.modal-head">
+        <Setter Property="Padding" Value="22,18" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+
+    <Style Selector="TextBlock.modal-title">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="29" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- .exp-modal-x — bare close glyph, reddens on hover -->
+    <Style Selector="Button.modal-x">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.modal-x /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.modal-x:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.modal-x:pointerover">
+        <Setter Property="Foreground" Value="#c0392b" />
+    </Style>
+
+    <!-- .exp-modal-body -->
+    <Style Selector="Border.modal-body">
+        <Setter Property="Padding" Value="22" />
+    </Style>
+
+    <!-- .exp-modal-foot — right-aligned button row over a hairline -->
+    <Style Selector="Border.modal-foot">
+        <Setter Property="Padding" Value="22,16" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <!-- body copy of a confirmation dialog -->
+    <Style Selector="TextBlock.modal-text">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="22" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+</Styles>

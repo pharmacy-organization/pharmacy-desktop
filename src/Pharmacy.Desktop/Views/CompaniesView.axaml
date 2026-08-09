@@ -1,0 +1,232 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:cat="using:Pharmacy.Core.Catalog"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="820"
+             x:Class="Pharmacy.Desktop.Views.CompaniesView"
+             x:DataType="vm:CompaniesViewModel">
+    <!--
+        Port of resources/views/dashboard/companies/index.blade.php and its
+        create/edit forms. Styles: Theme/Tables.axaml, Theme/Forms.axaml,
+        Theme/Modal.axaml.
+
+        Same layout as CategoriesView — one modal serves create and edit, and
+        the DataTables toolbar is rebuilt as real controls. The company form is
+        a single field, so the modal is short.
+    -->
+
+    <!-- Root Panel: page content, with the two dialogs stacked over it. -->
+    <Panel>
+        <StackPanel Spacing="22">
+
+            <!-- session('status') / session('error') -->
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <!-- @can('companies.create') -->
+            <Button Classes="btn-solid" Content="+ New company"
+                    HorizontalAlignment="Left"
+                    IsVisible="{Binding CanCreate}"
+                    Command="{Binding NewCompanyCommand}" />
+
+            <!-- ══ LISTING ═══════════════════════════════════ -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="All companies"
+                                       VerticalAlignment="Center" />
+
+                            <!-- DataTables' global filter box -->
+                            <TextBox Grid.Column="1" Classes="ctrl" Width="240"
+                                     Text="{Binding SearchText}"
+                                     PlaceholderText="Search companies…" />
+                        </Grid>
+                    </Border>
+
+                    <!-- header row -->
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,120,120,170">
+                            <Button Grid.Column="0" Classes="th-sort"
+                                    Command="{Binding SortByCommand}" CommandParameter="name">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="NAME" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="1" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="products">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="PRODUCTS" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding ProductsSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Not a web column; see CompanyRow.SupplierCount. -->
+                            <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="suppliers">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="SUPPLIERS" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding SuppliersSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="3" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- body rows -->
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="cat:CompanyRow">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,120,120,170">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+
+                                        <TextBlock Grid.Column="1" Classes="td"
+                                                   Text="{Binding ProductCount}" Margin="16,0,0,0" />
+
+                                        <TextBlock Grid.Column="2" Classes="td"
+                                                   Text="{Binding SupplierCount}" Margin="16,0,0,0" />
+
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8"
+                                                    Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <Button Classes="btn-blue-sm" Content="Edit"
+                                                    IsVisible="{Binding $parent[ItemsControl].((vm:CompaniesViewModel)DataContext).CanUpdate}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:CompaniesViewModel)DataContext).EditCommand}"
+                                                    CommandParameter="{Binding}" />
+
+                                            <!--
+                                                _actions.blade.php only renders Delete when the
+                                                company has no products, so the button is absent
+                                                rather than disabled here too.
+                                            -->
+                                            <Button Classes="btn-danger-sm" Content="Delete"
+                                                    IsVisible="{Binding IsDeletable}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:CompaniesViewModel)DataContext).ConfirmDeleteCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}"
+                               Text="No companies match your search." />
+
+                    <!-- DataTables footer -->
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous"
+                                        IsEnabled="{Binding CanGoPrevious}"
+                                        Command="{Binding PreviousPageCommand}" />
+
+                                <!-- numbered pages -->
+                                <ItemsControl ItemsSource="{Binding Pages}"
+                                              IsVisible="{Binding ShowPager}"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page"
+                                                    Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:CompaniesViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Classes="btn-soft" Content="Next"
+                                        IsEnabled="{Binding CanGoNext}"
+                                        Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ EDITOR DIALOG ═════════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsEditorOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="{Binding EditorTitle}" />
+                            <Button Grid.Column="1" Classes="modal-x"
+                                    Command="{Binding CloseEditorCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <StackPanel>
+                            <TextBlock Classes="field-label" Text="Name" />
+                            <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNameError}"
+                                     Text="{Binding EditorName}" />
+                            <TextBlock Classes="field-error" IsVisible="{Binding HasNameError}"
+                                       Text="{Binding NameError}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel"
+                                    Command="{Binding CloseEditorCommand}" />
+                            <Button Classes="btn-solid" Content="{Binding EditorSubmitLabel}"
+                                    Command="{Binding SaveCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE CONFIRMATION ═══════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete company?" />
+                            <Button Grid.Column="1" Classes="modal-x"
+                                    Command="{Binding CancelDeleteCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <TextBlock Classes="modal-text" Text="{Binding DeletePrompt}" />
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel"
+                                    Command="{Binding CancelDeleteCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete"
+                                    Command="{Binding DeleteCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

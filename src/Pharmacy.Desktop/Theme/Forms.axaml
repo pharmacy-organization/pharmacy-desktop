@@ -1,0 +1,247 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Port of the FORM CONTROLS block and the small action buttons in
+        public/css/dashboard.css — .field, .ctrl, .field-error, .btn-soft,
+        .btn-blue-sm, .btn-danger-sm.
+
+        Fluent's TextBox paints its background and border on an inner
+        Border#PART_BorderElement, and its own theme re-sets that element on
+        :pointerover and :focus. So, exactly as with Button in Buttons.axaml,
+        every rule below has to pierce the template or it loses at render time.
+
+        Not ported: the resting `box-shadow: 0 0 0 2px rgba(0,94,184,.05)` and
+        the 3px focus ring. A BoxShadow on the TemplatedParent draws behind the
+        inner border and reads as a smudge; the border colour change alone
+        carries focus here.
+    -->
+
+    <Styles.Resources>
+        <!-- CSS rgba(0,94,184,.35) — the resting .ctrl border -->
+        <SolidColorBrush x:Key="CtrlBorder" Color="{StaticResource BlueColor}" Opacity="0.35" />
+        <!-- #dc2626 / rgba-free danger palette from .btn-danger-sm and .ctrl.is-invalid -->
+        <SolidColorBrush x:Key="Danger" Color="#dc2626" />
+        <SolidColorBrush x:Key="DangerDark" Color="#b91c1c" />
+    </Styles.Resources>
+
+    <!-- ══ .field ════════════════════════════════════════════ -->
+    <!-- CSS: column flex, 6px gap. The gap lives on the label instead. -->
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="21" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+
+    <!-- the "(optional — auto-generated)" hint next to a label -->
+    <Style Selector="TextBlock.field-hint">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    </Style>
+
+    <Style Selector="TextBlock.field-error">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="19" />
+        <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+
+    <!-- ══ .ctrl ═════════════════════════════════════════════ -->
+    <Style Selector="TextBox.ctrl">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="TextBox.ctrl /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CtrlBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="TextBox.ctrl:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CtrlBorder}" />
+    </Style>
+    <!-- .ctrl:focus { border-color: var(- -blue) } -->
+    <Style Selector="TextBox.ctrl:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- .ctrl.is-invalid — beats the focus rule, so a bad field stays red. -->
+    <Style Selector="TextBox.ctrl.is-invalid /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="TextBox.ctrl.is-invalid:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="TextBox.ctrl.is-invalid:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+
+    <!-- textarea.ctrl — the height cap on input.ctrl does not apply -->
+    <Style Selector="TextBox.ctrl.area">
+        <Setter Property="MinHeight" Value="84" />
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+
+    <!-- select.ctrl — the dropdown twin of the text .ctrl -->
+    <Style Selector="ComboBox.ctrl">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ComboBox.ctrl /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CtrlBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="ComboBox.ctrl:pointerover /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="ComboBox.ctrl:focus /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <!-- the "Active" checkbox in .u-cell -->
+    <Style Selector="CheckBox.field-check">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!--
+        .chip-toggle — the pill filter above a table (low stock, show sold-out).
+        Bordered blue at rest, filled when on; the web keeps its `aria-pressed`
+        state, this keeps an .is-active class.
+    -->
+    <Style Selector="Button.chip-toggle">
+        <Setter Property="Height" Value="42" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.chip-toggle /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+    </Style>
+    <Style Selector="Button.chip-toggle:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.chip-toggle.is-active">
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.chip-toggle.is-active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <!-- The dot before the chip's label; fills in when the filter is on. -->
+    <Style Selector="Button.chip-toggle Ellipse.chip-dot">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Fill" Value="{DynamicResource Blue}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.chip-toggle.is-active Ellipse.chip-dot">
+        <Setter Property="Fill" Value="{DynamicResource White}" />
+    </Style>
+
+    <!-- ══ SMALL ACTION BUTTONS ══════════════════════════════ -->
+    <!-- Shared geometry: 9px/16px, 10px radius, 13px/600. -->
+    <Style Selector="Button.btn-soft, Button.btn-blue-sm, Button.btn-danger-sm">
+        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.btn-soft /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.btn-blue-sm /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.btn-danger-sm /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <!-- .btn-soft — white, bordered, muted; hovers to blue -->
+    <Style Selector="Button.btn-soft">
+        <Setter Property="Foreground" Value="{DynamicResource TextSec}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.btn-soft /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+    </Style>
+    <Style Selector="Button.btn-soft:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.btn-soft:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource White}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+    </Style>
+
+    <!-- .btn-blue-sm -->
+    <Style Selector="Button.btn-blue-sm">
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.btn-blue-sm /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Blue}" />
+    </Style>
+    <Style Selector="Button.btn-blue-sm:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueDark}" />
+    </Style>
+
+    <!-- .btn-danger-sm -->
+    <Style Selector="Button.btn-danger-sm">
+        <Setter Property="Foreground" Value="{DynamicResource White}" />
+    </Style>
+    <Style Selector="Button.btn-danger-sm /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="Button.btn-danger-sm:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DangerDark}" />
+    </Style>
+
+    <Style Selector="Button.btn-soft:disabled, Button.btn-blue-sm:disabled, Button.btn-danger-sm:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+</Styles>

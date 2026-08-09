@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Core.Auth;
 using Pharmacy.Desktop.ViewModels.Navigation;
 
@@ -18,9 +19,11 @@ namespace Pharmacy.Desktop.ViewModels;
 public sealed partial class ShellViewModel : ViewModelBase
 {
     private readonly AuthenticatedUser _user;
+    private readonly IServiceProvider _services;
 
-    public ShellViewModel(AuthenticatedUser user)
+    public ShellViewModel(IServiceProvider services, AuthenticatedUser user)
     {
+        _services = services;
         _user = user;
         Nav = new ObservableCollection<NavNode>(BuildNav(user));
 
@@ -47,6 +50,13 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial NavLink? Selected { get; set; }
+
+    /// <summary>
+    /// The page for the selected nav entry, or <c>null</c> while that screen is
+    /// still unported — the view falls back to a placeholder card then.
+    /// </summary>
+    [ObservableProperty]
+    public partial ViewModelBase? CurrentPage { get; set; }
 
     [ObservableProperty]
     public partial string Heading { get; set; } = "Dashboard";
@@ -94,6 +104,67 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         Selected = link;
         Heading = link.Title;
+
+        // The outgoing page may own a poll timer or an in-flight query, so it
+        // is disposed before the new one takes its place.
+        (CurrentPage as IDisposable)?.Dispose();
+        CurrentPage = CreatePage(link.Key);
+    }
+
+    /// <summary>
+    /// Resolves a nav key to its page. Unported keys return <c>null</c>; add a
+    /// case here as each screen lands.
+    /// </summary>
+    private ViewModelBase? CreatePage(string key)
+    {
+        switch (key)
+        {
+            case "dashboard":
+                var dashboard = _services.GetRequiredService<DashboardViewModel>();
+                dashboard.NavigationRequested += NavigateTo;
+                return dashboard;
+
+            case "categories":
+                return _services.GetRequiredService<CategoriesViewModel>();
+
+            case "companies":
+                return _services.GetRequiredService<CompaniesViewModel>();
+
+            case "formulas":
+                return _services.GetRequiredService<FormulasViewModel>();
+
+            case "products":
+                return _services.GetRequiredService<ProductsViewModel>();
+
+            case "stock-invoices":
+                return _services.GetRequiredService<StockInvoicesViewModel>();
+
+            case "inventory":
+                return _services.GetRequiredService<InventoryViewModel>();
+
+            case "sales":
+                return _services.GetRequiredService<SalesViewModel>();
+
+            case "purchases":
+                return _services.GetRequiredService<PurchasesViewModel>();
+
+            case "customers":
+                return _services.GetRequiredService<CustomersViewModel>();
+
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>Lets a page ask the shell to move to another nav entry by key.</summary>
+    private void NavigateTo(string key)
+    {
+        var link = AllLinks().FirstOrDefault(l => l.Key == key);
+
+        if (link is not null)
+        {
+            Select(link);
+        }
     }
 
     private IEnumerable<NavLink> AllLinks() =>

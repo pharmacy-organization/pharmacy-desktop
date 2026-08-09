@@ -1,0 +1,431 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:cust="using:Pharmacy.Core.Customers"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="900"
+             x:Class="Pharmacy.Desktop.Views.CustomersView"
+             x:DataType="vm:CustomersViewModel">
+    <!--
+        Port of resources/views/dashboard/customers/index.blade.php and
+        show.blade.php, folded into one page that swaps between list and
+        detail — see StockInvoicesView for the same shape.
+
+        Not ported: creating a customer (only happens via POS checkout, which
+        is not built yet) and the printed dues-payment receipt (QZ printing,
+        a separate feature — see qz-receipt-printing). Recording a payment
+        here writes straight to the ledger with no receipt.
+    -->
+
+    <Panel>
+        <!-- ══ LIST ══════════════════════════════════════════ -->
+        <StackPanel Spacing="22" IsVisible="{Binding !IsDetailOpen}">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="Credit customers"
+                                       VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Classes="ctrl" Width="240"
+                                     Text="{Binding SearchText}"
+                                     PlaceholderText="Search customers…" />
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="*,140,90,120,120,140,110">
+                            <Button Grid.Column="0" Classes="th-sort"
+                                    Command="{Binding SortByCommand}" CommandParameter="name">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="NAME" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="1" Classes="th" Text="PHONE" Margin="16,0,0,0" />
+
+                            <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="orders">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="ORDERS" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding OrdersSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="3" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="billed">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="BILLED" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding BilledSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="4" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="outstanding">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="OUTSTANDING" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding OutstandingSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="5" Classes="th" Text="STATUS" Margin="16,0,0,0" />
+                            <TextBlock Grid.Column="6" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="cust:CustomerRow">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="*,140,90,120,120,140,110">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding PhoneDisplay}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="td" Text="{Binding Orders}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="3" Classes="td" Margin="16,0,0,0"
+                                                   Text="{Binding Billed, StringFormat='Rs {0:N2}'}" />
+                                        <TextBlock Grid.Column="4" Classes="td" Margin="16,0,0,0"
+                                                   Text="{Binding Outstanding, StringFormat='Rs {0:N2}'}" />
+
+                                        <Border Grid.Column="5" Classes="tag" Classes.muted="{Binding IsDue}"
+                                                Margin="16,0,0,0" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding StatusLabel}" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="6" Orientation="Horizontal"
+                                                    Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <Button Classes="btn-blue-sm" Content="Open"
+                                                    Command="{Binding $parent[ItemsControl].((vm:CustomersViewModel)DataContext).OpenCustomerCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}"
+                               Text="No credit customers match your search." />
+
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous"
+                                        IsEnabled="{Binding CanGoPrevious}"
+                                        Command="{Binding PreviousPageCommand}" />
+
+                                <ItemsControl ItemsSource="{Binding Pages}"
+                                              IsVisible="{Binding ShowPager}"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page"
+                                                    Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:CustomersViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Classes="btn-soft" Content="Next"
+                                        IsEnabled="{Binding CanGoNext}"
+                                        Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ DETAIL ════════════════════════════════════════ -->
+        <ScrollViewer IsVisible="{Binding IsDetailOpen}" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="18">
+                <Button Classes="btn-soft" Content="← Back to customers"
+                        HorizontalAlignment="Left"
+                        Command="{Binding CloseDetailCommand}" />
+
+                <Border Classes="flash err" IsVisible="{Binding HasDetailError}">
+                    <TextBlock Text="{Binding DetailError}" />
+                </Border>
+
+                <!-- ── profile + account summary ────────────── -->
+                <Border Classes="panel">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <StackPanel>
+                                <TextBlock Classes="panel-title" Text="{Binding DetailName}" />
+                                <TextBlock Classes="panel-sub" Text="{Binding DetailPhoneLine}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="panel-body">
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="18">
+                                <Border Grid.Column="0" Classes="stat-card">
+                                    <StackPanel>
+                                        <Border Classes="stat-ico b"><c:Icon Data="{StaticResource IconCustomers}" /></Border>
+                                        <TextBlock Classes="stat-label" Text="Orders" />
+                                        <TextBlock Classes="stat-value" Text="{Binding DetailOrders}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="1" Classes="stat-card">
+                                    <StackPanel>
+                                        <Border Classes="stat-ico g"><c:Icon Data="{StaticResource IconDollar}" /></Border>
+                                        <TextBlock Classes="stat-label" Text="Total billed" />
+                                        <TextBlock Classes="stat-value" Text="{Binding DetailBilledDisplay}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Classes="stat-card">
+                                    <StackPanel>
+                                        <Border Classes="stat-ico g"><c:Icon Data="{StaticResource IconDollar}" /></Border>
+                                        <TextBlock Classes="stat-label" Text="Total paid" />
+                                        <TextBlock Classes="stat-value" Text="{Binding DetailPaidDisplay}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="3" Classes="stat-card">
+                                    <StackPanel>
+                                        <Border Classes="stat-ico o"><c:Icon Data="{StaticResource IconBox}" /></Border>
+                                        <TextBlock Classes="stat-label" Text="Outstanding dues" />
+                                        <TextBlock Classes="stat-value" Text="{Binding DetailOutstandingDisplay}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── month filter ─────────────────────────── -->
+                <Border Classes="panel" IsVisible="{Binding DetailHasMonths}">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <StackPanel>
+                                <TextBlock Classes="panel-title" Text="Filter by month" />
+                                <TextBlock Classes="panel-sub" Text="See what was bought, paid and what remains for a single month." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="panel-body">
+                            <StackPanel Spacing="16">
+                                <StackPanel MaxWidth="260">
+                                    <TextBlock Classes="field-label" Text="Month" />
+                                    <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding MonthOptions}"
+                                              SelectedItem="{Binding SelectedMonth}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate DataType="cust:MonthOption">
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="18" IsVisible="{Binding HasMonthSummary}">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="field-label" Text="Orders" />
+                                        <TextBlock Classes="u-name" Text="{Binding MonthSummaryOrders}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Classes="field-label" Text="Bought" />
+                                        <TextBlock Classes="u-name" Text="{Binding MonthSummaryBilledDisplay}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Classes="field-label" Text="Paid" />
+                                        <TextBlock Classes="u-name" Text="{Binding MonthSummaryPaidDisplay}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3">
+                                        <TextBlock Classes="field-label" Text="Remaining" />
+                                        <TextBlock Classes="u-name" Text="{Binding MonthSummaryRemainingDisplay}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── record dues payment ──────────────────── -->
+                <Border Classes="panel" IsVisible="{Binding CanManage}">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <StackPanel>
+                                <TextBlock Classes="panel-title" Text="Record dues payment" />
+                                <TextBlock Classes="panel-sub" Text="Collect money against the outstanding balance." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="panel-body">
+                            <StackPanel Spacing="14">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="field-label" Text="Amount" />
+                                        <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasPaymentAmountError}"
+                                                 Text="{Binding PaymentAmount}" />
+                                        <TextBlock Classes="field-error" IsVisible="{Binding HasPaymentAmountError}"
+                                                   Text="{Binding PaymentAmountError}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Classes="field-label">
+                                            <Run Text="Note" />
+                                            <Run Classes="field-hint" Text="(optional)" />
+                                        </TextBlock>
+                                        <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasPaymentNoteError}"
+                                                 Text="{Binding PaymentNote}" />
+                                        <TextBlock Classes="field-error" IsVisible="{Binding HasPaymentNoteError}"
+                                                   Text="{Binding PaymentNoteError}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Button Classes="btn-solid" Content="Record payment" HorizontalAlignment="Left"
+                                        Command="{Binding RecordPaymentCommand}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── monthly summary ──────────────────────── -->
+                <Border Classes="panel">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <TextBlock Classes="panel-title" Text="Monthly summary" />
+                        </Border>
+
+                        <Border Classes="tbl-head">
+                            <Grid ColumnDefinitions="*,*,*">
+                                <TextBlock Grid.Column="0" Classes="th" Text="MONTH" />
+                                <TextBlock Grid.Column="1" Classes="th" Text="BILLED" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="2" Classes="th" Text="PAID" Margin="16,0,0,0" />
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Monthly}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="cust:MonthlyRow">
+                                    <Border Classes="tbl-row">
+                                        <Grid ColumnDefinitions="*,*,*">
+                                            <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Month}" />
+                                            <TextBlock Grid.Column="1" Classes="td" Margin="16,0,0,0"
+                                                       Text="{Binding Billed, StringFormat='Rs {0:N2}'}" />
+                                            <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0"
+                                                       Text="{Binding Paid, StringFormat='Rs {0:N2}'}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Classes="tbl-empty" IsVisible="{Binding MonthlyIsEmpty}" Text="No activity yet." />
+                    </StackPanel>
+                </Border>
+
+                <!-- ── orders ────────────────────────────────── -->
+                <Border Classes="panel">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <TextBlock Classes="panel-title" Text="Orders" />
+                        </Border>
+
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel MinWidth="900">
+                                <Border Classes="tbl-head">
+                                    <Grid ColumnDefinitions="180,140,80,110,110,110,140">
+                                        <TextBlock Grid.Column="0" Classes="th" Text="DATE" />
+                                        <TextBlock Grid.Column="1" Classes="th" Text="REFERENCE" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="th" Text="ITEMS" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="3" Classes="th" Text="TOTAL" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="4" Classes="th" Text="PAID" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="5" Classes="th" Text="DUE" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="6" Classes="th" Text="CASHIER" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding Sales}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="cust:CustomerSaleRow">
+                                            <Border Classes="tbl-row">
+                                                <Grid ColumnDefinitions="180,140,80,110,110,110,140">
+                                                    <TextBlock Grid.Column="0" Classes="td" Text="{Binding CreatedDisplay}" />
+                                                    <TextBlock Grid.Column="1" Classes="td u-name" Margin="16,0,0,0" Text="{Binding Reference}" />
+                                                    <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0" Text="{Binding ItemCount}" />
+                                                    <TextBlock Grid.Column="3" Classes="td" Margin="16,0,0,0"
+                                                               Text="{Binding Total, StringFormat='Rs {0:N2}'}" />
+                                                    <TextBlock Grid.Column="4" Classes="td" Margin="16,0,0,0"
+                                                               Text="{Binding AmountPaid, StringFormat='Rs {0:N2}'}" />
+                                                    <TextBlock Grid.Column="5" Classes="td u-name" Margin="16,0,0,0"
+                                                               Text="{Binding Due, StringFormat='Rs {0:N2}'}" />
+                                                    <TextBlock Grid.Column="6" Classes="td" Margin="16,0,0,0" Text="{Binding CashierDisplay}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Classes="tbl-empty" IsVisible="{Binding SalesIsEmpty}" Text="No orders yet." />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── payment history ──────────────────────── -->
+                <Border Classes="panel">
+                    <StackPanel>
+                        <Border Classes="panel-head">
+                            <TextBlock Classes="panel-title" Text="Payment history" />
+                        </Border>
+
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel MinWidth="800">
+                                <Border Classes="tbl-head">
+                                    <Grid ColumnDefinitions="180,110,120,*,140">
+                                        <TextBlock Grid.Column="0" Classes="th" Text="DATE" />
+                                        <TextBlock Grid.Column="1" Classes="th" Text="AMOUNT" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="th" Text="AGAINST" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="3" Classes="th" Text="NOTE" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="4" Classes="th" Text="BY" Margin="16,0,0,0" />
+                                    </Grid>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding Payments}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="cust:CustomerPaymentRow">
+                                            <Border Classes="tbl-row">
+                                                <Grid ColumnDefinitions="180,110,120,*,140">
+                                                    <TextBlock Grid.Column="0" Classes="td" Text="{Binding PaidAtDisplay}" />
+                                                    <TextBlock Grid.Column="1" Classes="td u-name" Margin="16,0,0,0"
+                                                               Text="{Binding Amount, StringFormat='Rs {0:N2}'}" />
+                                                    <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0" Text="{Binding AgainstDisplay}" />
+                                                    <TextBlock Grid.Column="3" Classes="td" Margin="16,0,0,0" Text="{Binding NoteDisplay}" TextWrapping="Wrap" />
+                                                    <TextBlock Grid.Column="4" Classes="td" Margin="16,0,0,0" Text="{Binding UserDisplay}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Classes="tbl-empty" IsVisible="{Binding PaymentsIsEmpty}" Text="No payments recorded." />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

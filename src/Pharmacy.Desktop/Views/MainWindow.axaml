@@ -10,7 +10,8 @@
         MinWidth="1024" MinHeight="680"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource SurfaceCnt}"
-        Title="KPPharmacy">
+        Title="KPPharmacy"
+        Icon="avares://Pharmacy.Desktop/Assets/kp-logo.ico">
 
     <!-- Login until authenticated, then the dashboard shell. The ViewLocator
          maps whichever view model is current to its view. -->

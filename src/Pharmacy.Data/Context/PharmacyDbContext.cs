@@ -817,6 +817,9 @@ public partial class PharmacyDbContext : DbContext
             entity.Property(e => e.SellingPrice)
                 .HasPrecision(12, 2)
                 .HasColumnName("selling_price");
+            entity.Property(e => e.UnitsPerPack)
+                .HasColumnType("int(11)")
+                .HasColumnName("units_per_pack");
             entity.Property(e => e.UpdatedAt)
                 .HasColumnType("timestamp")
                 .HasColumnName("updated_at");

@@ -19,6 +19,8 @@ public partial class PurchaseInvoiceItem
 
     public decimal SellingPrice { get; set; }
 
+    public int? UnitsPerPack { get; set; }
+
     public decimal LineTotal { get; set; }
 
     public DateTime? CreatedAt { get; set; }

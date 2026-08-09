@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:stock="using:Pharmacy.Core.Stock"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="820"
+             x:Class="Pharmacy.Desktop.Views.StockInvoicesView"
+             x:DataType="vm:StockInvoicesViewModel">
+    <!--
+        Port of resources/views/dashboard/stock-invoices/index.blade.php and
+        show.blade.php. Styles: Theme/Tables.axaml, Theme/Forms.axaml.
+
+        The web app has two URLs; this page swaps between the two panels, so
+        View and Back move between them without leaving the nav entry.
+
+        Read-only. The "+ Add quantities" button the web index carries links to
+        the Add-quantities builder, which is not ported — so it is absent rather
+        than dead.
+    -->
+
+    <StackPanel Spacing="22">
+
+        <Border Classes="flash err" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <!-- ══ LIST ══════════════════════════════════════════ -->
+        <Border Classes="panel" IsVisible="{Binding !IsDetailOpen}">
+            <StackPanel>
+                <Border Classes="panel-head">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Classes="panel-title" Text="Invoices"
+                                   VerticalAlignment="Center" />
+
+                        <!-- DataTables' global filter box -->
+                        <TextBox Grid.Column="1" Classes="ctrl" Width="240"
+                                 Text="{Binding SearchText}"
+                                 PlaceholderText="Search invoices…" />
+                    </Grid>
+                </Border>
+
+                <!-- header row -->
+                <Border Classes="tbl-head">
+                    <Grid ColumnDefinitions="*,120,220,120">
+                        <Button Grid.Column="0" Classes="th-sort"
+                                Command="{Binding SortByCommand}" CommandParameter="name">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="th" Text="INVOICE" />
+                                <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="1" Classes="th-sort" Margin="16,0,0,0"
+                                Command="{Binding SortByCommand}" CommandParameter="products">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="th" Text="PRODUCTS" />
+                                <TextBlock Classes="th-glyph" Text="{Binding ProductsSortGlyph}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0"
+                                Command="{Binding SortByCommand}" CommandParameter="created">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="th" Text="CREATED" />
+                                <TextBlock Classes="th-glyph" Text="{Binding CreatedSortGlyph}" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Grid.Column="3" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                    </Grid>
+                </Border>
+
+                <!-- body rows -->
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="stock:StockInvoiceRow">
+                            <Border Classes="tbl-row">
+                                <Grid ColumnDefinitions="*,120,220,120">
+                                    <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+
+                                    <TextBlock Grid.Column="1" Classes="td"
+                                               Text="{Binding ProductCount}" Margin="16,0,0,0" />
+
+                                    <TextBlock Grid.Column="2" Classes="td u-mail"
+                                               Text="{Binding CreatedDisplay}" Margin="16,0,0,0" />
+
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal"
+                                                Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <Button Classes="btn-blue-sm" Content="View"
+                                                Command="{Binding $parent[ItemsControl].((vm:StockInvoicesViewModel)DataContext).ViewCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}"
+                           Text="No stock invoices match your search." />
+
+                <!-- DataTables footer -->
+                <Border Classes="modal-foot">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="btn-soft" Content="Previous"
+                                    IsEnabled="{Binding CanGoPrevious}"
+                                    Command="{Binding PreviousPageCommand}" />
+
+                            <!-- numbered pages -->
+                            <ItemsControl ItemsSource="{Binding Pages}"
+                                          IsVisible="{Binding ShowPager}"
+                                          VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:PageLink">
+                                        <Button Classes="dt-page"
+                                                Classes.is-active="{Binding IsCurrent}"
+                                                Content="{Binding Number}"
+                                                Command="{Binding $parent[ItemsControl].((vm:StockInvoicesViewModel)DataContext).GoToPageCommand}"
+                                                CommandParameter="{Binding Number}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Button Classes="btn-soft" Content="Next"
+                                    IsEnabled="{Binding CanGoNext}"
+                                    Command="{Binding NextPageCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ══ DETAIL ════════════════════════════════════════ -->
+        <StackPanel Spacing="22" IsVisible="{Binding IsDetailOpen}">
+            <Button Classes="btn-soft" Content="← Back to invoices"
+                    HorizontalAlignment="Left"
+                    Command="{Binding CloseDetailCommand}" />
+
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <StackPanel>
+                            <TextBlock Classes="panel-title" Text="{Binding DetailTitle}" />
+                            <TextBlock Classes="panel-sub" Text="{Binding DetailSummary}" />
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <StackPanel MinWidth="900">
+
+                            <!-- header row -->
+                            <Border Classes="tbl-head">
+                                <Grid ColumnDefinitions="*,110,130,90,110,130,140">
+                                    <TextBlock Grid.Column="0" Classes="th" Text="PRODUCT" />
+                                    <TextBlock Grid.Column="1" Classes="th" Text="QUANTITY" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="2" Classes="th" Text="COST PRICE" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="3" Classes="th" Text="TAX %" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="4" Classes="th" Text="DISCOUNT %" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="5" Classes="th" Text="SELLING PRICE" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="6" Classes="th" Text="COST TOTAL" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <!-- body rows -->
+                            <ItemsControl ItemsSource="{Binding Lines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="stock:StockInvoiceLine">
+                                        <Border Classes="tbl-row">
+                                            <Grid ColumnDefinitions="*,110,130,90,110,130,140">
+                                                <TextBlock Grid.Column="0" Classes="td u-name"
+                                                           Text="{Binding ProductName}" />
+
+                                                <TextBlock Grid.Column="1" Classes="td"
+                                                           Text="{Binding Quantity}" Margin="16,0,0,0" />
+
+                                                <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding CostPrice, StringFormat='Rs {0:N2}'}" />
+
+                                                <TextBlock Grid.Column="3" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding TaxDisplay}" />
+
+                                                <TextBlock Grid.Column="4" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding DiscountDisplay}" />
+
+                                                <TextBlock Grid.Column="5" Classes="td" Margin="16,0,0,0"
+                                                           Text="{Binding RetailPrice, StringFormat='Rs {0:N2}'}" />
+
+                                                <TextBlock Grid.Column="6" Classes="td u-name" Margin="16,0,0,0"
+                                                           Text="{Binding CostTotal, StringFormat='Rs {0:N2}'}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="tbl-empty" IsVisible="{Binding DetailIsEmpty}"
+                                       Text="No products under this invoice." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</UserControl>
