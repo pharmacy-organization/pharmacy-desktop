@@ -184,6 +184,9 @@ public sealed partial class ShellViewModel : ViewModelBase
             case "expenses":
                 return _services.GetRequiredService<ExpensesViewModel>();
 
+            case "searches":
+                return _services.GetRequiredService<SearchInsightsViewModel>();
+
             default:
                 return null;
         }

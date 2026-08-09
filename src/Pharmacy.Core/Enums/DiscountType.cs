@@ -1,5 +1,3 @@
-using Pharmacy.Core;
-
 namespace Pharmacy.Core.Enums;
 
 /// <summary>Port of the web app's <c>App\Enums\DiscountType</c>.</summary>
