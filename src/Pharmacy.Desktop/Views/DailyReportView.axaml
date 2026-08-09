@@ -1,0 +1,295 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="1600"
+             x:Class="Pharmacy.Desktop.Views.DailyReportView"
+             x:DataType="vm:DailyReportViewModel">
+    <!--
+        Port of resources/views/dashboard/reports/daily.blade.php — a day
+        picker, eight roll-up stat cards, and five tables: card/online
+        invoices, returns, the combined loan ledger, stock added and
+        expenses recorded that day.
+    -->
+    <StackPanel Spacing="22">
+
+        <Border Classes="flash err" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <!-- ══ DAY PICKER ═══════════════════════════════════ -->
+        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*">
+            <Button Grid.Column="0" Classes="btn-soft" Content="←" Command="{Binding PreviousDayCommand}" />
+            <CalendarDatePicker Grid.Column="1" Width="150" Margin="8,0,0,0" SelectedDate="{Binding SelectedDate}" />
+            <Button Grid.Column="2" Classes="btn-soft" Content="→" Margin="8,0,0,0" Command="{Binding NextDayCommand}" />
+            <Button Grid.Column="3" Classes="btn-soft" Content="Today" Margin="8,0,0,0" Command="{Binding JumpToTodayCommand}" />
+            <TextBlock Grid.Column="4" Text="{Binding DateHeading}" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- ══ DAY SUMMARY ═════════════════════════════════════ -->
+        <UniformGrid Columns="3" Rows="3">
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Expenses" />
+                    <TextBlock Classes="stat-value" Text="{Binding ExpensesValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding ExpensesSub}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Stock Purchases" />
+                    <TextBlock Classes="stat-value" Text="{Binding StockCostValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding StockCostSub}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Unsold Stock (today)" />
+                    <TextBlock Classes="stat-value" Text="{Binding StockUnsoldValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding StockUnsoldSub}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Card / Online Payments" />
+                    <TextBlock Classes="stat-value" Text="{Binding OnlineValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding OnlineSub}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Returns / Refunds" />
+                    <TextBlock Classes="stat-value" Text="{Binding RefundsValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding RefundsSub}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Net Cash Collected" />
+                    <TextBlock Classes="stat-value" Text="{Binding NetCashValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding NetCashSub}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Loans Given" />
+                    <TextBlock Classes="stat-value" Text="{Binding LoansGivenValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding LoansGivenSub}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="stat-card" Margin="0,0,18,18">
+                <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Loan Repayments" />
+                    <TextBlock Classes="stat-value" Text="{Binding LoansRepaidValue}" />
+                    <TextBlock Classes="stat-sub" Text="{Binding LoansRepaidSub}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- ══ CARD / ONLINE PAYMENTS ══════════════════════════ -->
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Card / Online Payments" /></Border>
+                <Border Classes="tbl-head">
+                    <Grid ColumnDefinitions="150,110,*,120,120">
+                        <TextBlock Grid.Column="0" Classes="th" Text="INVOICE" />
+                        <TextBlock Grid.Column="1" Classes="th" Text="TIME" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="2" Classes="th" Text="CASHIER" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="3" Classes="th" Text="TOTAL" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="4" Classes="th" Text="PAID" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding CardInvoices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:CardInvoiceDisplay">
+                            <Border Classes="tbl-row">
+                                <Grid ColumnDefinitions="150,110,*,120,120">
+                                    <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Reference}" />
+                                    <TextBlock Grid.Column="1" Classes="td" Text="{Binding Time}" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="2" Classes="td" Text="{Binding Cashier}" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="3" Classes="td" Text="{Binding TotalText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="4" Classes="td" Text="{Binding PaidText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasCardInvoices}" Text="No card / online payments on this day." />
+                <TextBlock Classes="dt-info" FontWeight="Bold" Margin="16,10,16,10"
+                           IsVisible="{Binding HasCardInvoices}" Text="{Binding CardFooter}" />
+            </StackPanel>
+        </Border>
+
+        <!-- ══ RETURNS ══════════════════════════════════════════ -->
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Returns" /></Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel MinWidth="1000">
+                        <Border Classes="tbl-head">
+                            <Grid ColumnDefinitions="120,90,130,120,170,130,120">
+                                <TextBlock Grid.Column="0" Classes="th" Text="RETURN" />
+                                <TextBlock Grid.Column="1" Classes="th" Text="TIME" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="2" Classes="th" Text="ORIGINAL" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="3" Classes="th" Text="SOLD ON" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="4" Classes="th" Text="TYPE" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="5" Classes="th" Text="HANDLED BY" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="6" Classes="th" Text="REFUND" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                            </Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Returns}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:ReturnDisplay">
+                                    <Border Classes="tbl-row">
+                                        <Grid ColumnDefinitions="120,90,130,120,170,130,120">
+                                            <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Reference}" />
+                                            <TextBlock Grid.Column="1" Classes="td" Text="{Binding Time}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="2" Classes="td" Text="{Binding OriginalInvoice}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="3" Classes="td" Text="{Binding SoldOn}" Margin="16,0,0,0" />
+                                            <Border Grid.Column="4" Classes="tag" HorizontalAlignment="Left" Margin="16,0,0,0">
+                                                <TextBlock Text="{Binding TypeLabel}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="5" Classes="td" Text="{Binding HandledBy}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="6" Classes="td" Text="{Binding RefundText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasReturns}" Text="No returns on this day." />
+                        <TextBlock Classes="dt-info" FontWeight="Bold" Margin="16,10,16,10"
+                                   IsVisible="{Binding HasReturns}" Text="{Binding ReturnsFooter}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <!-- ══ LOANS ═══════════════════════════════════════════ -->
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Loans" /></Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel MinWidth="1100">
+                        <Border Classes="tbl-head">
+                            <Grid ColumnDefinitions="90,120,*,130,130,110,110,110,120">
+                                <TextBlock Grid.Column="0" Classes="th" Text="TIME" />
+                                <TextBlock Grid.Column="1" Classes="th" Text="ENTRY" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="2" Classes="th" Text="BORROWER" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="3" Classes="th" Text="PHONE" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="4" Classes="th" Text="STAFF" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="5" Classes="th" Text="DUE" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="6" Classes="th" Text="AMOUNT" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="7" Classes="th" Text="REMAINING" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="8" Classes="th" Text="STATUS" Margin="16,0,0,0" />
+                            </Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding LoanActivity}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:LoanActivityDisplay">
+                                    <Border Classes="tbl-row">
+                                        <Grid ColumnDefinitions="90,120,*,130,130,110,110,110,120">
+                                            <TextBlock Grid.Column="0" Classes="td" Text="{Binding Time}" />
+                                            <Border Grid.Column="1" Classes="tag"
+                                                    Classes.exp-expired="{Binding IsGiven}"
+                                                    Classes.done="{Binding !IsGiven}"
+                                                    HorizontalAlignment="Left" Margin="16,0,0,0">
+                                                <TextBlock Text="{Binding TypeLabel}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Classes="td u-name" Text="{Binding Borrower}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="3" Classes="td" Text="{Binding Phone}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="4" Classes="td" Text="{Binding Staff}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="5" Classes="td" Text="{Binding DueOn}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="6" Classes="td" Text="{Binding AmountText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="7" Classes="td" Text="{Binding RemainingText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                            <Border Grid.Column="8" Classes="tag" IsVisible="{Binding HasStatus}"
+                                                    Classes.exp-unset="{Binding StatusUnpaid}"
+                                                    Classes.hold="{Binding StatusPartial}"
+                                                    Classes.done="{Binding StatusPaid}"
+                                                    Classes.exp-expired="{Binding StatusOverdue}"
+                                                    HorizontalAlignment="Left" Margin="16,0,0,0">
+                                                <TextBlock Text="{Binding StatusLabel}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasLoanActivity}" Text="No loan activity on this day." />
+                        <TextBlock Classes="dt-info" FontWeight="Bold" Margin="16,10,16,10"
+                                   IsVisible="{Binding HasLoanActivity}" Text="{Binding LoanFooter}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <!-- ══ STOCK ADDED ══════════════════════════════════════ -->
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Stock Added" /></Border>
+                <Border Classes="tbl-head">
+                    <Grid ColumnDefinitions="150,90,*,90,120">
+                        <TextBlock Grid.Column="0" Classes="th" Text="INVOICE" />
+                        <TextBlock Grid.Column="1" Classes="th" Text="TIME" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="2" Classes="th" Text="PRODUCTS" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="3" Classes="th" Text="BATCHES" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="4" Classes="th" Text="COST" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding StockInvoices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:StockInvoiceDisplay">
+                            <Border Classes="tbl-row">
+                                <Grid ColumnDefinitions="150,90,*,90,120">
+                                    <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+                                    <TextBlock Grid.Column="1" Classes="td" Text="{Binding Time}" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="2" Classes="td" Text="{Binding Products}" Margin="16,0,0,0" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="3" Classes="td" Text="{Binding BatchCount}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="4" Classes="td" Text="{Binding CostText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasStockInvoices}" Text="No stock added on this day." />
+                <TextBlock Classes="dt-info" FontWeight="Bold" Margin="16,10,16,10"
+                           IsVisible="{Binding HasStockInvoices}" Text="{Binding StockFooter}" />
+            </StackPanel>
+        </Border>
+
+        <!-- ══ EXPENSES ═════════════════════════════════════════ -->
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head"><TextBlock Classes="panel-title" Text="Expenses" /></Border>
+                <Border Classes="tbl-head">
+                    <Grid ColumnDefinitions="*,150,150,130">
+                        <TextBlock Grid.Column="0" Classes="th" Text="TITLE" />
+                        <TextBlock Grid.Column="1" Classes="th" Text="CATEGORY" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="2" Classes="th" Text="RECORDED BY" Margin="16,0,0,0" />
+                        <TextBlock Grid.Column="3" Classes="th" Text="AMOUNT" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                    </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Expenses}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:ExpenseDisplay">
+                            <Border Classes="tbl-row">
+                                <Grid ColumnDefinitions="*,150,150,130">
+                                    <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Title}" />
+                                    <Border Grid.Column="1" Classes="tag" HorizontalAlignment="Left" Margin="16,0,0,0">
+                                        <TextBlock Text="{Binding Category}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="2" Classes="td" Text="{Binding RecordedBy}" Margin="16,0,0,0" />
+                                    <TextBlock Grid.Column="3" Classes="td" Text="{Binding AmountText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="tbl-empty" IsVisible="{Binding !HasExpenses}" Text="No expenses on this day." />
+                <TextBlock Classes="dt-info" FontWeight="Bold" Margin="16,10,16,10"
+                           IsVisible="{Binding HasExpenses}" Text="{Binding ExpenseFooter}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

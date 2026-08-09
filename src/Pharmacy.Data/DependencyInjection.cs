@@ -10,6 +10,7 @@ using Pharmacy.Core.Expiry;
 using Pharmacy.Core.Financials;
 using Pharmacy.Core.Inventory;
 using Pharmacy.Core.Purchases;
+using Pharmacy.Core.Reports;
 using Pharmacy.Core.Sales;
 using Pharmacy.Core.Stock;
 using Pharmacy.Core.Suppliers;
@@ -91,6 +92,9 @@ public static class DependencyInjection
 
         services.AddSingleton<IDiscountReportRepository, DiscountReportRepository>();
         services.AddSingleton<DiscountReportService>();
+
+        services.AddSingleton<IDailyReportRepository, DailyReportRepository>();
+        services.AddSingleton<DailyReportService>();
 
         return services;
     }

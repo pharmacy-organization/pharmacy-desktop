@@ -70,6 +70,7 @@ public static class AppHost
         services.AddTransient<ExpiryViewModel>();
         services.AddTransient<FinancialsViewModel>();
         services.AddTransient<DiscountReportViewModel>();
+        services.AddTransient<DailyReportViewModel>();
 
         _services = services.BuildServiceProvider();
     }
