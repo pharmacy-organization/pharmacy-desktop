@@ -1,0 +1,243 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="820"
+             x:Class="Pharmacy.Desktop.Views.DiscountsView"
+             x:DataType="vm:DiscountsViewModel">
+    <!--
+        Port of resources/views/dashboard/discounts/index.blade.php plus the
+        create/edit forms, folded into one modal (see CategoriesView for the
+        same pattern). Styles: Theme/Tables.axaml, Theme/Forms.axaml, Theme/Modal.axaml.
+    -->
+    <Panel>
+        <StackPanel Spacing="22">
+
+            <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" />
+            </Border>
+
+            <Border Classes="flash err" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <Button Classes="btn-solid" Content="+ New discount"
+                    HorizontalAlignment="Left"
+                    IsVisible="{Binding CanCreate}"
+                    Command="{Binding NewDiscountCommand}" />
+
+            <!-- ══ LISTING ═══════════════════════════════════ -->
+            <Border Classes="panel">
+                <StackPanel>
+                    <Border Classes="panel-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="panel-title" Text="Discount campaigns"
+                                       VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Classes="ctrl" Width="240"
+                                     Text="{Binding SearchText}"
+                                     PlaceholderText="Search discounts…" />
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="tbl-head">
+                        <Grid ColumnDefinitions="2*,110,120,220,120,200">
+                            <Button Grid.Column="0" Classes="th-sort"
+                                    Command="{Binding SortByCommand}" CommandParameter="name">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="NAME" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding NameSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="1" Classes="th" Text="TYPE" Margin="16,0,0,0" />
+
+                            <Button Grid.Column="2" Classes="th-sort" Margin="16,0,0,0"
+                                    Command="{Binding SortByCommand}" CommandParameter="value">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="th" Text="VALUE" />
+                                    <TextBlock Classes="th-glyph" Text="{Binding ValueSortGlyph}" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Grid.Column="3" Classes="th" Text="WINDOW" Margin="16,0,0,0" />
+                            <TextBlock Grid.Column="4" Classes="th" Text="STATE" Margin="16,0,0,0" />
+                            <TextBlock Grid.Column="5" Classes="th" Text="ACTIONS" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:DiscountListItem">
+                                <Border Classes="tbl-row">
+                                    <Grid ColumnDefinitions="2*,110,120,220,120,200">
+                                        <TextBlock Grid.Column="0" Classes="td u-name" Text="{Binding Name}" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding TypeLabel}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="td" FontWeight="Bold" Text="{Binding ValueLabel}" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="3" Classes="td" Text="{Binding WindowText}" Margin="16,0,0,0" />
+
+                                        <Border Grid.Column="4" Classes="tag" Margin="16,0,0,0"
+                                                Classes.done="{Binding IsStateRunning}"
+                                                Classes.hold="{Binding IsStateScheduled}"
+                                                Classes.exp-expired="{Binding IsStateExpired}"
+                                                Classes.exp-unset="{Binding IsStateDisabled}">
+                                            <TextBlock Text="{Binding StateLabel}" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8"
+                                                    Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <Button Classes="btn-blue-sm" Content="Edit"
+                                                    IsVisible="{Binding $parent[ItemsControl].((vm:DiscountsViewModel)DataContext).CanUpdate}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:DiscountsViewModel)DataContext).EditCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Classes="btn-soft" Content="{Binding ToggleLabel}"
+                                                    IsVisible="{Binding $parent[ItemsControl].((vm:DiscountsViewModel)DataContext).CanUpdate}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:DiscountsViewModel)DataContext).ToggleCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Classes="btn-danger-sm" Content="Delete"
+                                                    IsVisible="{Binding CanDelete}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:DiscountsViewModel)DataContext).ConfirmDeleteCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}"
+                               Text="No discounts match your search." />
+
+                    <Border Classes="modal-foot">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="btn-soft" Content="Previous"
+                                        IsEnabled="{Binding CanGoPrevious}"
+                                        Command="{Binding PreviousPageCommand}" />
+                                <ItemsControl ItemsSource="{Binding Pages}"
+                                              IsVisible="{Binding ShowPager}"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PageLink">
+                                            <Button Classes="dt-page"
+                                                    Classes.is-active="{Binding IsCurrent}"
+                                                    Content="{Binding Number}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:DiscountsViewModel)DataContext).GoToPageCommand}"
+                                                    CommandParameter="{Binding Number}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Classes="btn-soft" Content="Next"
+                                        IsEnabled="{Binding CanGoNext}"
+                                        Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ══ EDITOR DIALOG ═════════════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsEditorOpen}">
+            <Border Classes="modal-box wide">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="{Binding EditorTitle}" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CloseEditorCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <StackPanel Spacing="16">
+                            <StackPanel>
+                                <TextBlock Classes="field-label" Text="Name" />
+                                <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNameError}"
+                                         Text="{Binding EditorName}" />
+                                <TextBlock Classes="field-error" IsVisible="{Binding HasNameError}"
+                                           Text="{Binding NameError}" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
+                                    <CheckBox Classes="field-check" Content="Percentage (uncheck for a fixed amount)"
+                                              IsChecked="{Binding EditorIsPercent}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="field-label" Text="Value" />
+                                    <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasValueError}"
+                                             Text="{Binding EditorValue}" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasValueError}"
+                                               Text="{Binding ValueError}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="field-label">
+                                        <Run Text="Starts on" /><Run Classes="field-hint" Text="(optional)" />
+                                    </TextBlock>
+                                    <CalendarDatePicker SelectedDate="{Binding EditorStartsOn}" HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="field-label">
+                                        <Run Text="Ends on" /><Run Classes="field-hint" Text="(optional)" />
+                                    </TextBlock>
+                                    <CalendarDatePicker SelectedDate="{Binding EditorEndsOn}" HorizontalAlignment="Stretch" />
+                                    <TextBlock Classes="field-error" IsVisible="{Binding HasEndsOnError}"
+                                               Text="{Binding EndsOnError}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <CheckBox Classes="field-check" Content="Active"
+                                      IsChecked="{Binding EditorIsActive}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CloseEditorCommand}" />
+                            <Button Classes="btn-solid" Content="{Binding EditorSubmitLabel}" Command="{Binding SaveCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ══ DELETE CONFIRMATION ═══════════════════════════ -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsDeleteOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Delete discount?" />
+                            <Button Grid.Column="1" Classes="modal-x" Command="{Binding CancelDeleteCommand}">
+                                <c:Icon Data="{StaticResource IconX}" Width="20" Height="20" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <TextBlock Classes="modal-text" Text="{Binding DeletePrompt}" />
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel" Command="{Binding CancelDeleteCommand}" />
+                            <Button Classes="btn-danger-sm" Content="Delete" Command="{Binding DeleteCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

@@ -104,6 +104,9 @@ public static class DependencyInjection
         services.AddSingleton<IAccessRepository, AccessRepository>();
         services.AddSingleton<AccessService>();
 
+        services.AddSingleton<IDiscountRepository, DiscountRepository>();
+        services.AddSingleton<DiscountService>();
+
         return services;
     }
 }
