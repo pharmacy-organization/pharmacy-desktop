@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
+using System.Timers;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Core.Auth;
+using Pharmacy.Core.Notifications;
 using Pharmacy.Desktop.ViewModels.Navigation;
 
 namespace Pharmacy.Desktop.ViewModels;
@@ -16,15 +19,27 @@ namespace Pharmacy.Desktop.ViewModels;
 /// permission keys the Blade @can directives use, so a helper sees exactly
 /// what they see on the web.
 /// </summary>
-public sealed partial class ShellViewModel : ViewModelBase
+public sealed partial class ShellViewModel : ViewModelBase, IDisposable
 {
     private readonly AuthenticatedUser _user;
     private readonly IServiceProvider _services;
+    private readonly NotificationService _notifications;
+    private readonly Timer _notificationsTimer;
+
+    /// <summary>The bell isn't a sidebar entry on the web either — kept out of <see cref="Nav"/>, opened straight from the topbar button.</summary>
+    private readonly NavLink _notificationsLink = new() { Key = "notifications", Title = "Notifications", IconKey = "IconBell" };
+
+    /// <summary>Reached only from a button on Products/Stock Invoices, same as on the web — not a sidebar entry.</summary>
+    private readonly NavLink _stockQuantitiesLink = new() { Key = "stock-quantities", Title = "Add Quantities", IconKey = "IconInvoices" };
+
+    /// <summary>Reached only from a button on Products, same as on the web — not a sidebar entry.</summary>
+    private readonly NavLink _productImportLink = new() { Key = "product-import", Title = "Import Products", IconKey = "IconProducts" };
 
     public ShellViewModel(IServiceProvider services, AuthenticatedUser user)
     {
         _services = services;
         _user = user;
+        _notifications = services.GetRequiredService<NotificationService>();
         Nav = new ObservableCollection<NavNode>(BuildNav(user));
 
         var first = Nav.OfType<NavLink>().FirstOrDefault();
@@ -33,6 +48,16 @@ public sealed partial class ShellViewModel : ViewModelBase
         {
             Select(first);
         }
+
+        _ = RefreshNotificationsAsync(runGenerators: true);
+
+        // No OS cron on a desktop till, so this stands in for the web's
+        // `notify:low-stock` / `notify:customer-dues` schedule — see
+        // NotificationService for why re-running it this often is safe.
+        _notificationsTimer = new Timer(TimeSpan.FromMinutes(30));
+        _notificationsTimer.Elapsed += (_, _) => _ = RefreshNotificationsAsync(runGenerators: true);
+        _notificationsTimer.AutoReset = true;
+        _notificationsTimer.Start();
     }
 
     /// <summary>Raised when the user logs out; the root view model swaps back to login.</summary>
@@ -64,10 +89,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Unread notification count for the topbar bell. Left at zero until the
-    /// notifications feature is ported; the badge hides itself when it is zero.
-    /// </summary>
+    /// <summary>Unread notification count for the topbar bell; the badge hides itself when it is zero.</summary>
     [ObservableProperty]
     public partial int UnreadNotifications { get; set; }
 
@@ -82,8 +104,31 @@ public sealed partial class ShellViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleGroup(NavGroup group) => group.IsExpanded = !group.IsExpanded;
 
+    /// <summary>The topbar bell. Not a sidebar entry, so it selects <see cref="_notificationsLink"/> directly.</summary>
+    [RelayCommand]
+    private void OpenNotifications() => Select(_notificationsLink);
+
     [RelayCommand]
     private void SignOut() => SignedOut?.Invoke();
+
+    /// <summary>Recomputes the bell badge, optionally running the low-stock / customer-dues generators first.</summary>
+    private async Task RefreshNotificationsAsync(bool runGenerators)
+    {
+        try
+        {
+            if (runGenerators)
+            {
+                await _notifications.RunDueAsync();
+            }
+
+            UnreadNotifications = await _notifications.UnreadCountAsync(_user.Id);
+        }
+        catch
+        {
+            // A dropped DB connection here shouldn't surface as a shell-wide
+            // error banner; the next timer tick or manual bell-open retries.
+        }
+    }
 
     private void Select(NavLink link)
     {
@@ -134,10 +179,24 @@ public sealed partial class ShellViewModel : ViewModelBase
                 return _services.GetRequiredService<FormulasViewModel>();
 
             case "products":
-                return _services.GetRequiredService<ProductsViewModel>();
+                var products = _services.GetRequiredService<ProductsViewModel>();
+                products.NavigationRequested += NavigateTo;
+                return products;
 
             case "stock-invoices":
-                return _services.GetRequiredService<StockInvoicesViewModel>();
+                var stockInvoices = _services.GetRequiredService<StockInvoicesViewModel>();
+                stockInvoices.NavigationRequested += NavigateTo;
+                return stockInvoices;
+
+            case "stock-quantities":
+                var stockQuantities = _services.GetRequiredService<StockQuantityViewModel>();
+                stockQuantities.NavigationRequested += NavigateTo;
+                return stockQuantities;
+
+            case "product-import":
+                var productImport = _services.GetRequiredService<ProductImportViewModel>();
+                productImport.NavigationRequested += NavigateTo;
+                return productImport;
 
             case "inventory":
                 return _services.GetRequiredService<InventoryViewModel>();
@@ -187,15 +246,21 @@ public sealed partial class ShellViewModel : ViewModelBase
             case "searches":
                 return _services.GetRequiredService<SearchInsightsViewModel>();
 
+            case "notifications":
+                var notifications = _services.GetRequiredService<NotificationsViewModel>();
+                notifications.NavigationRequested += NavigateTo;
+                notifications.UnreadChanged += () => _ = RefreshNotificationsAsync(runGenerators: false);
+                return notifications;
+
             default:
                 return null;
         }
     }
 
-    /// <summary>Lets a page ask the shell to move to another nav entry by key.</summary>
+    /// <summary>Lets a page ask the shell to move to another nav entry by key — a sidebar link, or one of the off-nav screens reached only by button.</summary>
     private void NavigateTo(string key)
     {
-        var link = AllLinks().FirstOrDefault(l => l.Key == key);
+        var link = AllLinks().Concat(OffNavLinks()).FirstOrDefault(l => l.Key == key);
 
         if (link is not null)
         {
@@ -210,6 +275,8 @@ public sealed partial class ShellViewModel : ViewModelBase
             NavGroup group => group.Children,
             _ => Array.Empty<NavLink>(),
         });
+
+    private IEnumerable<NavLink> OffNavLinks() => [_notificationsLink, _stockQuantitiesLink, _productImportLink];
 
     /// <summary>
     /// Same order and same permission gates as the Blade sidebar. When a
@@ -298,5 +365,12 @@ public sealed partial class ShellViewModel : ViewModelBase
         nav.Add(new NavLink { Key = "settings", Title = "Settings", IconKey = "IconSettings" });
 
         return nav;
+    }
+
+    public void Dispose()
+    {
+        _notificationsTimer.Stop();
+        _notificationsTimer.Dispose();
+        (CurrentPage as IDisposable)?.Dispose();
     }
 }

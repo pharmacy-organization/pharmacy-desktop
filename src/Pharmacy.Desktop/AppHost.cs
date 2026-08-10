@@ -48,6 +48,7 @@ public static class AppHost
         services.AddPharmacyData(connectionString);
 
         services.AddSingleton<UserSession>();
+        services.AddSingleton<FilePickerService>();
         services.AddSingleton<MainViewModel>();
 
         // Transient: a fresh login screen after logout, with no stale
@@ -78,6 +79,9 @@ public static class AppHost
         services.AddTransient<DiscountsViewModel>();
         services.AddTransient<ExpensesViewModel>();
         services.AddTransient<SearchInsightsViewModel>();
+        services.AddTransient<NotificationsViewModel>();
+        services.AddTransient<StockQuantityViewModel>();
+        services.AddTransient<ProductImportViewModel>();
 
         _services = services.BuildServiceProvider();
     }

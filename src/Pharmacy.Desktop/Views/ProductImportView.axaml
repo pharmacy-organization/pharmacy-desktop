@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:cat="using:Pharmacy.Core.Catalog"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="800"
+             x:Class="Pharmacy.Desktop.Views.ProductImportView"
+             x:DataType="vm:ProductImportViewModel">
+    <!--
+        Port of dashboard/products/import.blade.php. Reached from a button on
+        Products, not the sidebar, same as on the web. CSV/TXT only — see the
+        view model for why XLS/XLSX is not ported.
+    -->
+    <StackPanel Spacing="18" MaxWidth="760">
+        <Button Classes="btn-soft" Content="← Back to products"
+                HorizontalAlignment="Left"
+                Command="{Binding BackToProductsCommand}" />
+
+        <Border Classes="flash err" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head">
+                    <StackPanel>
+                        <TextBlock Classes="panel-title" Text="Import products" />
+                        <TextBlock Classes="u-mail" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="Upload a CSV file. Rows with a known Product Code add a new stock batch; unknown codes create a new product." />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="panel-body">
+                    <StackPanel Spacing="14">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Classes="btn-soft" Content="Choose file…" Command="{Binding ChooseFileCommand}" />
+                            <TextBlock VerticalAlignment="Center" Classes="u-mail"
+                                       Text="{Binding FileName}" IsVisible="{Binding HasFile}" />
+                            <TextBlock VerticalAlignment="Center" Classes="u-mail"
+                                       Text="No file chosen." IsVisible="{Binding !HasFile}" />
+                        </StackPanel>
+
+                        <StackPanel>
+                            <TextBlock Classes="field-label" Text="Expected columns" />
+                            <TextBlock Classes="u-mail" TextWrapping="Wrap"
+                                       Text="Product Code, Product Name, Formula, Quantity, Retail Price, Cost Price, Category Id, Company Id, Low Stock Threshold, Expiry Date (all but Product Code/Name are optional; an unrecognised Formula name is created)." />
+                        </StackPanel>
+
+                        <Button Classes="btn-solid" Content="Import" HorizontalAlignment="Left"
+                                IsVisible="{Binding !IsBusy}"
+                                Command="{Binding ImportCommand}" />
+                        <Button Classes="btn-solid" Content="Importing…" HorizontalAlignment="Left"
+                                IsVisible="{Binding IsBusy}" IsEnabled="False" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="panel" IsVisible="{Binding HasResult}">
+            <StackPanel>
+                <Border Classes="panel-head">
+                    <TextBlock Classes="panel-title" Text="Result" />
+                </Border>
+                <Border Classes="panel-body">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,*,*">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="stat-label" Text="Created" />
+                                <TextBlock Classes="stat-value" Text="{Binding CreatedCount}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="stat-label" Text="Restocked" />
+                                <TextBlock Classes="stat-value" Text="{Binding BatchedCount}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Classes="stat-label" Text="Skipped" />
+                                <TextBlock Classes="stat-value" Text="{Binding SkippedCount}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Classes="tbl-head">
+                            <Grid ColumnDefinitions="Auto,*,*,Auto">
+                                <TextBlock Grid.Column="0" Classes="th" Text="STATUS" />
+                                <TextBlock Grid.Column="1" Classes="th" Text="CODE" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="2" Classes="th" Text="NAME" Margin="16,0,0,0" />
+                                <TextBlock Grid.Column="3" Classes="th" Text="QTY" Margin="16,0,0,0" />
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Stocked}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="cat:ImportStocked">
+                                    <Border Classes="tbl-row">
+                                        <Grid ColumnDefinitions="Auto,*,*,Auto">
+                                            <Border Grid.Column="0" Classes="tag" IsVisible="{Binding Created}">
+                                                <TextBlock Text="new" />
+                                            </Border>
+                                            <Border Grid.Column="0" Classes="tag" IsVisible="{Binding !Created}">
+                                                <TextBlock Text="restocked" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Classes="td" Text="{Binding CodeDisplay}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="2" Classes="td u-name" Text="{Binding Name}" Margin="16,0,0,0" />
+                                            <TextBlock Grid.Column="3" Classes="td" Text="{Binding Quantity}" Margin="16,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Classes="tbl-empty" IsVisible="{Binding !Stocked.Count}" Text="Nothing was stocked." />
+
+                        <StackPanel IsVisible="{Binding HasSkips}" Spacing="8">
+                            <TextBlock Classes="field-label" Text="Skipped rows" Margin="0,10,0,0" />
+
+                            <ItemsControl ItemsSource="{Binding Skips}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="cat:ImportSkip">
+                                        <Border Classes="tbl-row">
+                                            <StackPanel>
+                                                <TextBlock Classes="td u-name">
+                                                    <Run Text="Row " /><Run Text="{Binding Row}" /><Run Text=" — " /><Run Text="{Binding Name}" />
+                                                </TextBlock>
+                                                <TextBlock Classes="td u-mail" Text="{Binding Reason}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -14,9 +14,8 @@
         The web app has two URLs; this page swaps between the two panels, so
         View and Back move between them without leaving the nav entry.
 
-        Read-only. The "+ Add quantities" button the web index carries links to
-        the Add-quantities builder, which is not ported — so it is absent rather
-        than dead.
+        The listing itself is read-only; the "+ Add quantities" button opens
+        the builder screen, same as on the web index.
     -->
 
     <StackPanel Spacing="22">
@@ -24,6 +23,11 @@
         <Border Classes="flash err" IsVisible="{Binding HasError}">
             <TextBlock Text="{Binding ErrorMessage}" />
         </Border>
+
+        <Button Classes="btn-solid" Content="+ Add quantities"
+                HorizontalAlignment="Left"
+                IsVisible="{Binding !IsDetailOpen}"
+                Command="{Binding OpenAddQuantitiesCommand}" />
 
         <!-- ══ LIST ══════════════════════════════════════════ -->
         <Border Classes="panel" IsVisible="{Binding !IsDetailOpen}">

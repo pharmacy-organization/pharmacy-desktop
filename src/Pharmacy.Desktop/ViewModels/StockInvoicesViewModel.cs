@@ -18,8 +18,8 @@ namespace Pharmacy.Desktop.ViewModels;
 /// swaps between the list and the detail, with a Back link — a desktop shell
 /// has no second URL to go to, and a modal is the wrong shape for a full table.
 ///
-/// Read-only, matching the controller: invoices are created by the
-/// Add-quantities builder, which is a separate screen and not ported.
+/// Read-only itself — invoices are created by the Add-quantities builder,
+/// reached here via a button, same as on the web.
 /// </summary>
 public sealed partial class StockInvoicesViewModel : ListingViewModel<StockInvoiceRow>
 {
@@ -35,6 +35,12 @@ public sealed partial class StockInvoicesViewModel : ListingViewModel<StockInvoi
 
         _ = LoadAsync();
     }
+
+    /// <summary>Lets the screen ask the shell to move elsewhere — the Add-quantities builder.</summary>
+    public event Action<string>? NavigationRequested;
+
+    [RelayCommand]
+    private void OpenAddQuantities() => NavigationRequested?.Invoke("stock-quantities");
 
     protected override string LoadErrorPrefix => "Could not load stock invoices.";
 

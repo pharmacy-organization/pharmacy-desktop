@@ -9,6 +9,7 @@ public sealed record ProductRow(
     ulong Id,
     string Name,
     string? Code,
+    string? Image,
     ulong? FormulaId,
     string? FormulaName,
     ulong? CompanyId,
@@ -37,6 +38,18 @@ public sealed record ProductRow(
 
     /// <summary>The web listing prints "n/a" rather than a dash for a missing formula.</summary>
     public string FormulaDisplay => string.IsNullOrWhiteSpace(FormulaName) ? "n/a" : FormulaName;
+
+    public bool HasImage => !string.IsNullOrWhiteSpace(Image);
+
+    /// <summary>
+    /// Only a remote URL can be opened here — a path on the web app's local
+    /// public disk (the other kind <c>Product::imageUrl()</c> resolves) is not
+    /// reachable from this client. Twin of <see cref="Pharmacy.Core.Suppliers.SupplierSupplyRow.ReceiptUrl"/>.
+    /// </summary>
+    public string? ImageUrl =>
+        HasImage && (Image!.StartsWith("http://") || Image.StartsWith("https://"))
+            ? Image
+            : null;
 }
 
 /// <summary>
@@ -84,17 +97,22 @@ public sealed record BatchRow(
 /// <summary>A product with its batches — what the edit screen loads.</summary>
 public sealed record ProductDetail(ProductRow Product, IReadOnlyList<BatchRow> Batches);
 
-/// <summary>
-/// The editable product fields. <c>image</c> is absent: the web form uploads to
-/// Laravel's public disk, which this client has no access to, so an edit here
-/// leaves the stored image untouched.
-/// </summary>
+/// <summary>The editable product fields.</summary>
 public sealed record ProductInput
 {
     public required string Name { get; init; }
 
     /// <summary>Barcode; optional but <b>unique</b> across products when set.</summary>
     public string? Code { get; init; }
+
+    /// <summary>
+    /// A remote http(s) URL, or null to clear it. The web form also accepts an
+    /// uploaded file written to its own local disk — this client has no path
+    /// to that disk, so only the URL form is editable here (see
+    /// <see cref="ProductRow.ImageUrl"/>). Whatever is typed replaces the
+    /// stored value outright; there is no "leave untouched" state.
+    /// </summary>
+    public string? Image { get; init; }
 
     public ulong? FormulaId { get; init; }
 

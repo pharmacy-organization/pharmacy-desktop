@@ -30,6 +30,7 @@ public sealed class ProductRepository(IDbContextFactory<PharmacyDbContext> conte
                 p.Id,
                 p.Name,
                 p.Code,
+                p.Image,
                 p.FormulaId,
                 p.Formula!.Name,
                 p.CompanyId,
@@ -101,6 +102,7 @@ public sealed class ProductRepository(IDbContextFactory<PharmacyDbContext> conte
         {
             Name = input.Name,
             Code = input.Code,
+            Image = input.Image,
             FormulaId = input.FormulaId,
             CompanyId = input.CompanyId,
             LowStockThreshold = input.LowStockThreshold,
@@ -122,14 +124,15 @@ public sealed class ProductRepository(IDbContextFactory<PharmacyDbContext> conte
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
-        // ExecuteUpdate writes only these columns, so image and category_id —
-        // neither of which this client edits — survive untouched.
+        // ExecuteUpdate writes only these columns, so category_id — which this
+        // client does not edit — survives untouched.
         await db.Products
             .Where(p => p.Id == id)
             .ExecuteUpdateAsync(
                 set => set
                     .SetProperty(p => p.Name, input.Name)
                     .SetProperty(p => p.Code, input.Code)
+                    .SetProperty(p => p.Image, input.Image)
                     .SetProperty(p => p.FormulaId, input.FormulaId)
                     .SetProperty(p => p.CompanyId, input.CompanyId)
                     .SetProperty(p => p.LowStockThreshold, input.LowStockThreshold)

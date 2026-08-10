@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -134,11 +135,13 @@ public sealed partial class BatchEditorViewModel : ObservableObject
 /// The products screen. Port of <c>dashboard/products/index.blade.php</c> plus
 /// the edit page's product fields and batch grid, folded into one modal.
 ///
-/// Not ported, and deliberately: the image upload (the web form writes to
-/// Laravel's public disk, which this client cannot reach — an edit here leaves
-/// the stored image alone), the bulk CSV import, the multi-row "add many
-/// products at once" create form, and the Add-quantities purchase builder,
-/// which belongs to the purchases feature.
+/// Not ported, and deliberately: the multi-row "add many products at once"
+/// create form. The image field is editable as a remote http(s) URL only —
+/// the web form's local file upload writes to Laravel's public disk, which
+/// this client cannot reach; see <see cref="ProductInput.Image"/>. The
+/// Add-quantities builder and the CSV importer are ported too — see
+/// <see cref="StockQuantityViewModel"/> and
+/// <see cref="ProductImportViewModel"/>, both opened from buttons here.
 /// </summary>
 public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
 {
@@ -161,6 +164,8 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
         CanCreate = user.Can("products.create");
         CanUpdate = user.Can("products.update");
         CanDelete = user.Can("products.delete");
+        CanAddQuantities = user.Can("products.quantities");
+        CanImport = user.Can("products.import");
 
         // The web table opens lowest-remaining-first, so oversold (negative)
         // and low stock surface at the top.
@@ -169,7 +174,20 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
         _ = InitialiseAsync();
     }
 
+    /// <summary>Lets the screen ask the shell to move elsewhere — the Add-quantities builder.</summary>
+    public event Action<string>? NavigationRequested;
+
+    [RelayCommand]
+    private void OpenAddQuantities() => NavigationRequested?.Invoke("stock-quantities");
+
+    [RelayCommand]
+    private void OpenImport() => NavigationRequested?.Invoke("product-import");
+
     public bool CanCreate { get; }
+
+    public bool CanAddQuantities { get; }
+
+    public bool CanImport { get; }
 
     public bool CanUpdate { get; }
 
@@ -243,6 +261,10 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
     [ObservableProperty]
     public partial string EditorCode { get; set; } = string.Empty;
 
+    /// <summary>A remote http(s) link only — see <see cref="ProductInput.Image"/> for why a local upload is not editable here.</summary>
+    [ObservableProperty]
+    public partial string EditorImageUrl { get; set; } = string.Empty;
+
     [ObservableProperty]
     public partial LookupOption? EditorCompany { get; set; }
 
@@ -272,6 +294,13 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
     public bool HasCodeError => CodeError is not null;
 
     partial void OnCodeErrorChanged(string? value) => OnPropertyChanged(nameof(HasCodeError));
+
+    [ObservableProperty]
+    public partial string? ImageError { get; set; }
+
+    public bool HasImageError => ImageError is not null;
+
+    partial void OnImageErrorChanged(string? value) => OnPropertyChanged(nameof(HasImageError));
 
     [ObservableProperty]
     public partial string? BatchError { get; set; }
@@ -405,6 +434,7 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
         EditorSubmitLabel = "Create product";
         EditorName = string.Empty;
         EditorCode = string.Empty;
+        EditorImageUrl = string.Empty;
         EditorCompany = CompanyOptions[0];
         EditorFormula = FormulaOptions[0];
         EditorLowStockThreshold = null;
@@ -444,6 +474,7 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
             EditorSubmitLabel = "Save changes";
             EditorName = detail.Product.Name;
             EditorCode = detail.Product.Code ?? string.Empty;
+            EditorImageUrl = detail.Product.Image ?? string.Empty;
             EditorCompany = Option(CompanyOptions, detail.Product.CompanyId);
             EditorFormula = Option(FormulaOptions, detail.Product.FormulaId);
             EditorLowStockThreshold = (int?)detail.Product.LowStockThreshold;
@@ -506,6 +537,7 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
             {
                 Name = EditorName,
                 Code = EditorCode,
+                Image = EditorImageUrl,
                 CompanyId = EditorCompany?.Id,
                 FormulaId = EditorFormula?.Id,
                 LowStockThreshold = EditorLowStockThreshold is { } t and >= 0 ? (uint)t : null,
@@ -523,6 +555,7 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
             {
                 NameError = result["name"];
                 CodeError = result["code"];
+                ImageError = result["image"];
                 BatchError = result["batches"];
                 return;
             }
@@ -601,7 +634,27 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
     {
         NameError = null;
         CodeError = null;
+        ImageError = null;
         BatchError = null;
+    }
+
+    /// <summary>Opens a remote image URL in the system browser — the only kind reachable from this client.</summary>
+    [RelayCommand]
+    private void OpenImage(ProductRow item)
+    {
+        if (item.ImageUrl is not { } url)
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Could not open the image. {ex.Message}";
+        }
     }
 
     private static LookupOption Option(ObservableCollection<LookupOption> options, ulong? id) =>

@@ -35,11 +35,22 @@
                 <TextBlock Text="{Binding ErrorMessage}" />
             </Border>
 
-            <!-- @can('products.create') -->
-            <Button Classes="btn-solid" Content="+ New product"
-                    HorizontalAlignment="Left"
-                    IsVisible="{Binding CanCreate}"
-                    Command="{Binding NewProductCommand}" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <!-- @can('products.create') -->
+                <Button Classes="btn-solid" Content="+ New product"
+                        IsVisible="{Binding CanCreate}"
+                        Command="{Binding NewProductCommand}" />
+
+                <!-- @can('products.quantities') -->
+                <Button Classes="btn-soft" Content="Add quantities"
+                        IsVisible="{Binding CanAddQuantities}"
+                        Command="{Binding OpenAddQuantitiesCommand}" />
+
+                <!-- @can('products.import') -->
+                <Button Classes="btn-soft" Content="Import"
+                        IsVisible="{Binding CanImport}"
+                        Command="{Binding OpenImportCommand}" />
+            </StackPanel>
 
             <!-- ══ LISTING ═══════════════════════════════════ -->
             <Border Classes="panel">
@@ -205,6 +216,10 @@
 
                                                 <StackPanel Grid.Column="10" Orientation="Horizontal" Spacing="8"
                                                             Margin="16,0,0,0" VerticalAlignment="Center">
+                                                    <Button Classes="btn-soft" Content="Image"
+                                                            IsVisible="{Binding ImageUrl, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).OpenImageCommand}"
+                                                            CommandParameter="{Binding}" />
                                                     <Button Classes="btn-blue-sm" Content="Edit"
                                                             IsVisible="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).CanUpdate}"
                                                             Command="{Binding $parent[ItemsControl].((vm:ProductsViewModel)DataContext).EditCommand}"
@@ -344,6 +359,17 @@
                                             <Run Classes="field-hint" Text="{Binding LowStockHint}" />
                                         </TextBlock>
                                         <TextBox Classes="ctrl" Text="{Binding EditorLowStockThreshold}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="1">
+                                        <TextBlock Classes="field-label">
+                                            <Run Text="Image URL" />
+                                            <Run Classes="field-hint" Text="(optional — http(s) link only, no file upload)" />
+                                        </TextBlock>
+                                        <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasImageError}"
+                                                 Text="{Binding EditorImageUrl}" PlaceholderText="https://…" />
+                                        <TextBlock Classes="field-error" IsVisible="{Binding HasImageError}"
+                                                   Text="{Binding ImageError}" />
                                     </StackPanel>
 
                                     <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"

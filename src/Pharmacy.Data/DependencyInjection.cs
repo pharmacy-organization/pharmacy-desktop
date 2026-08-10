@@ -12,6 +12,7 @@ using Pharmacy.Core.Expiry;
 using Pharmacy.Core.Financials;
 using Pharmacy.Core.Inventory;
 using Pharmacy.Core.Loans;
+using Pharmacy.Core.Notifications;
 using Pharmacy.Core.Purchases;
 using Pharmacy.Core.Reports;
 using Pharmacy.Core.Sales;
@@ -114,6 +115,15 @@ public static class DependencyInjection
 
         services.AddSingleton<ISearchRepository, SearchRepository>();
         services.AddSingleton<SearchService>();
+
+        services.AddSingleton<INotificationRepository, NotificationRepository>();
+        services.AddSingleton<NotificationService>();
+
+        services.AddSingleton<IStockQuantityRepository, StockQuantityRepository>();
+        services.AddSingleton<StockQuantityService>();
+
+        services.AddSingleton<IImportProductsRepository, ImportProductsRepository>();
+        services.AddSingleton<ImportProductsService>();
 
         return services;
     }

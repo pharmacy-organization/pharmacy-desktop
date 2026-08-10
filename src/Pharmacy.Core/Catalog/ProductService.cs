@@ -178,6 +178,13 @@ public sealed class ProductService(IProductRepository products)
             errors["code"] = "The code has already been taken.";
         }
 
+        var image = input.Image?.Trim();
+
+        if (!string.IsNullOrEmpty(image) && !image.StartsWith("http://") && !image.StartsWith("https://"))
+        {
+            errors["image"] = "The image must be a full http:// or https:// link.";
+        }
+
         if (input.Batches.Count == 0)
         {
             errors["batches"] = "Add at least one quantity batch.";
@@ -217,5 +224,6 @@ public sealed class ProductService(IProductRepository products)
     {
         Name = input.Name.Trim(),
         Code = string.IsNullOrWhiteSpace(input.Code) ? null : input.Code.Trim(),
+        Image = string.IsNullOrWhiteSpace(input.Image) ? null : input.Image.Trim(),
     };
 }

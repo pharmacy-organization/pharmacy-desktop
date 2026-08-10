@@ -56,8 +56,8 @@ public interface IProductRepository
     Task<ulong> CreateAsync(ProductInput input, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Updates the editable product columns. <c>image</c> and <c>category_id</c>
-    /// are not touched — neither is on this client's form.
+    /// Updates the editable product columns. <c>category_id</c> is not
+    /// touched — it is not on this client's form.
     /// </summary>
     Task UpdateAsync(ulong id, ProductInput input, CancellationToken cancellationToken = default);
 

@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:Pharmacy.Desktop.Controls"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="800"
+             x:Class="Pharmacy.Desktop.Views.NotificationsView"
+             x:DataType="vm:NotificationsViewModel">
+    <!--
+        Port of dashboard/notifications/index.blade.php. The web's topbar bell
+        dropdown (a preview of the latest 8) is not ported as a separate popup —
+        the bell in ShellView navigates straight here instead. Styles:
+        Theme/Shell.axaml (notif-row), Theme/Cards.axaml.
+    -->
+    <StackPanel Spacing="22" MaxWidth="760" HorizontalAlignment="Stretch">
+
+        <Border Classes="flash ok" IsVisible="{Binding HasStatus}">
+            <TextBlock Text="{Binding StatusMessage}" />
+        </Border>
+
+        <Border Classes="flash err" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Classes="panel-title" Text="All notifications"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="btn-soft" Content="Mark all read"
+                                IsVisible="{Binding HasUnread}"
+                                Command="{Binding MarkAllReadCommand}" />
+                    </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:NotificationListItem">
+                            <Border Classes="notif-row" Classes.is-unread="{Binding IsUnread}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="4">
+                                        <TextBlock Classes="td u-name" Text="{Binding Title}" FontWeight="SemiBold" />
+                                        <TextBlock Classes="td u-mail" Text="{Binding Message}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="td u-mail" Text="{Binding WhenText}" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1" Classes="btn-soft" Content="View"
+                                            VerticalAlignment="Center" Margin="16,0,0,0"
+                                            IsVisible="{Binding HasTarget}"
+                                            Command="{Binding $parent[ItemsControl].((vm:NotificationsViewModel)DataContext).OpenCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="tbl-empty" IsVisible="{Binding IsEmpty}" Text="No notifications yet." />
+
+                <Border Classes="modal-foot">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Classes="dt-info" Text="{Binding PageSummary}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowPager}">
+                            <Button Classes="btn-soft" Content="Previous"
+                                    IsEnabled="{Binding CanGoPrevious}"
+                                    Command="{Binding PreviousPageCommand}" />
+                            <ItemsControl ItemsSource="{Binding Pages}" VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:PageLink">
+                                        <Button Classes="dt-page"
+                                                Classes.is-active="{Binding IsCurrent}"
+                                                Content="{Binding Number}"
+                                                Command="{Binding $parent[ItemsControl].((vm:NotificationsViewModel)DataContext).GoToPageCommand}"
+                                                CommandParameter="{Binding Number}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="btn-soft" Content="Next"
+                                    IsEnabled="{Binding CanGoNext}"
+                                    Command="{Binding NextPageCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
