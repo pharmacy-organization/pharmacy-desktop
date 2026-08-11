@@ -56,6 +56,23 @@ public interface IProductRepository
     Task<ulong> CreateAsync(ProductInput input, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Creates many products in one transaction, each with at most one
+    /// starting batch — port of the "add many products at once" screen's
+    /// <c>ProductController::store()</c>. A row with none of quantity, cost
+    /// price, retail price or expiry date gets no batch at all, the same as
+    /// the web form's name-only product.
+    ///
+    /// <paramref name="idempotencyKey"/> is claimed the same way
+    /// <c>IStockQuantityRepository.StoreAsync</c> claims one: a repeated
+    /// submit under a key already recorded is a no-op rather than a second
+    /// set of inserts.
+    /// </summary>
+    Task CreateManyAsync(
+        IReadOnlyList<NewProductInput> rows,
+        string? idempotencyKey,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Updates the editable product columns. <c>category_id</c> is not
     /// touched — it is not on this client's form.
     /// </summary>

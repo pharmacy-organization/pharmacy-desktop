@@ -41,6 +41,11 @@
                         IsVisible="{Binding CanCreate}"
                         Command="{Binding NewProductCommand}" />
 
+                <!-- @can('products.create') -->
+                <Button Classes="btn-soft" Content="Add products"
+                        IsVisible="{Binding CanCreate}"
+                        Command="{Binding OpenBatchCreateCommand}" />
+
                 <!-- @can('products.quantities') -->
                 <Button Classes="btn-soft" Content="Add quantities"
                         IsVisible="{Binding CanAddQuantities}"

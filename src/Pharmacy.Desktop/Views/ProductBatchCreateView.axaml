@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="900"
+             x:Class="Pharmacy.Desktop.Views.ProductBatchCreateView"
+             x:DataType="vm:ProductBatchCreateViewModel">
+    <!--
+        Port of dashboard/products/create.blade.php. Add one or more products;
+        each starts with at most one quantity batch. No image field here —
+        the web create form does not render one either, only the single-
+        product editor does (as a remote URL — see ProductsView).
+    -->
+    <Grid RowDefinitions="Auto,Auto,*" MaxWidth="920">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+            <StackPanel Grid.Column="0">
+                <TextBlock Classes="panel-title" Text="Add products" />
+                <TextBlock Classes="u-mail" Text="Add one or more products. Each starts with a single quantity batch." />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="btn-soft" Content="← Back to products"
+                    VerticalAlignment="Center"
+                    Command="{Binding BackToProductsCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Classes="flash err" IsVisible="{Binding HasError}" Margin="0,0,0,14">
+            <TextBlock Text="{Binding ErrorMessage}" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="18">
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical" Spacing="14" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:NewProductRowViewModel">
+                            <Border Classes="panel">
+                                <StackPanel Classes="modal-body" Spacing="14">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="panel-title" Text="Product" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="btn-soft" Content="Remove"
+                                                Command="{Binding $parent[ItemsControl].((vm:ProductBatchCreateViewModel)DataContext).RemoveRowCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14" RowSpacing="12"
+                                          RowDefinitions="Auto,Auto,Auto">
+                                        <StackPanel Grid.Row="0" Grid.Column="0">
+                                            <TextBlock Classes="field-label" Text="Name" />
+                                            <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasNameError}"
+                                                     Text="{Binding Name}" />
+                                            <TextBlock Classes="field-error" IsVisible="{Binding HasNameError}"
+                                                       Text="{Binding NameError}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="1">
+                                            <TextBlock Classes="field-label">
+                                                <Run Text="Code" />
+                                                <Run Classes="field-hint" Text="(barcode; optional)" />
+                                            </TextBlock>
+                                            <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasCodeError}"
+                                                     Text="{Binding Code}" />
+                                            <TextBlock Classes="field-error" IsVisible="{Binding HasCodeError}"
+                                                       Text="{Binding CodeError}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="2">
+                                            <TextBlock Classes="field-label">
+                                                <Run Text="Company" />
+                                                <Run Classes="field-hint" Text="(optional)" />
+                                            </TextBlock>
+                                            <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding $parent[ItemsControl].((vm:ProductBatchCreateViewModel)DataContext).CompanyOptions}"
+                                                      SelectedItem="{Binding Company}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate DataType="vm:LookupOption">
+                                                        <TextBlock Text="{Binding Name}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="3">
+                                            <TextBlock Classes="field-label">
+                                                <Run Text="Formula" />
+                                                <Run Classes="field-hint" Text="(optional)" />
+                                            </TextBlock>
+                                            <ComboBox Classes="ctrl" HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding $parent[ItemsControl].((vm:ProductBatchCreateViewModel)DataContext).FormulaOptions}"
+                                                      SelectedItem="{Binding Formula}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate DataType="vm:LookupOption">
+                                                        <TextBlock Text="{Binding Name}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Grid.Column="0">
+                                            <TextBlock Classes="field-label">
+                                                <Run Text="Low stock at" />
+                                                <Run Classes="field-hint" Text="(optional)" />
+                                            </TextBlock>
+                                            <TextBox Classes="ctrl" Text="{Binding LowStockThreshold}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Grid.Column="1">
+                                            <TextBlock Classes="field-label" Text="Quantity" />
+                                            <TextBox Classes="ctrl" Text="{Binding Quantity}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Grid.Column="2">
+                                            <TextBlock Classes="field-label" Text="Remaining quantity" />
+                                            <TextBox Classes="ctrl" Text="{Binding RemainingDisplay}" IsEnabled="False" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Grid.Column="3">
+                                            <TextBlock Classes="field-label" Text="Expiry date" />
+                                            <CalendarDatePicker SelectedDate="{Binding ExpiryDate}"
+                                                                HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Grid.Column="0">
+                                            <TextBlock Classes="field-label" Text="Cost price" />
+                                            <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasCostPriceError}"
+                                                     Text="{Binding CostPrice}" />
+                                            <TextBlock Classes="field-error" IsVisible="{Binding HasCostPriceError}"
+                                                       Text="{Binding CostPriceError}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Grid.Column="1">
+                                            <TextBlock Classes="field-label">
+                                                <Run Text="Retail price" />
+                                                <Run Classes="field-hint" Text="(per pack)" />
+                                            </TextBlock>
+                                            <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasRetailPriceError}"
+                                                     Text="{Binding RetailPrice}" />
+                                            <TextBlock Classes="field-error" IsVisible="{Binding HasRetailPriceError}"
+                                                       Text="{Binding RetailPriceError}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Grid.Column="2" IsVisible="{Binding AllowsLooseSale}">
+                                            <TextBlock Classes="field-label">
+                                                <Run Text="Units per pack" />
+                                                <Run Classes="field-hint" Text="(tablets/leaf)" />
+                                            </TextBlock>
+                                            <TextBox Classes="ctrl" Classes.is-invalid="{Binding HasUnitsPerPackError}"
+                                                     Text="{Binding UnitsPerPack}" />
+                                            <TextBlock Classes="field-error" IsVisible="{Binding HasUnitsPerPackError}"
+                                                       Text="{Binding UnitsPerPackError}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Grid.Column="3" IsVisible="{Binding AllowsLooseSale}">
+                                            <TextBlock Classes="field-label">
+                                                <Run Text="Unit selling price" />
+                                                <Run Classes="field-hint" Text="(auto = selling ÷ units)" />
+                                            </TextBlock>
+                                            <TextBox Classes="ctrl" Text="{Binding UnitPricePreview}" IsEnabled="False" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <CheckBox Classes="field-check"
+                                              Content="Also sell loose (per unit / tablet)"
+                                              IsChecked="{Binding AllowsLooseSale}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Classes="btn-soft" Content="+ Add another product" Command="{Binding AddRowCommand}" />
+                    <Button Classes="btn-solid" Content="Save products"
+                            IsVisible="{Binding !IsSaving}"
+                            Command="{Binding SaveCommand}" />
+                    <Button Classes="btn-solid" Content="Saving…"
+                            IsVisible="{Binding IsSaving}" IsEnabled="False" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

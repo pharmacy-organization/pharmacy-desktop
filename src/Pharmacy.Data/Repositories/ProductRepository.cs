@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Pharmacy.Core;
 using Pharmacy.Core.Catalog;
 using Pharmacy.Data.Context;
 using Pharmacy.Data.Entities;
@@ -115,6 +116,100 @@ public sealed class ProductRepository(IDbContextFactory<PharmacyDbContext> conte
         await db.SaveChangesAsync(cancellationToken);
 
         return product.Id;
+    }
+
+    public Task CreateManyAsync(
+        IReadOnlyList<NewProductInput> rows,
+        string? idempotencyKey,
+        CancellationToken cancellationToken = default) =>
+        Transactional.RunAsync(
+            contextFactory,
+            (db, token) => CreateManyAsync(db, rows, idempotencyKey, token),
+            cancellationToken);
+
+    private static async Task CreateManyAsync(
+        PharmacyDbContext db,
+        IReadOnlyList<NewProductInput> rows,
+        string? idempotencyKey,
+        CancellationToken cancellationToken)
+    {
+        // A repeated submit (double-click, retry) carries the same token;
+        // claiming it first — check, not insert-then-catch — rolls the whole
+        // transaction back to a no-op if it is already spent.
+        if (idempotencyKey is { Length: > 0 } key &&
+            await db.IdempotencyKeys.AnyAsync(k => k.Key == key, cancellationToken))
+        {
+            return;
+        }
+
+        if (idempotencyKey is { Length: > 0 } claim)
+        {
+            db.IdempotencyKeys.Add(new IdempotencyKey
+            {
+                Key = claim,
+                Scope = "products.store",
+                CreatedAt = DateTime.Now,
+                UpdatedAt = DateTime.Now,
+            });
+        }
+
+        var now = DateTime.Now;
+
+        foreach (var row in rows)
+        {
+            var product = new Product
+            {
+                Name = row.Name,
+                Code = row.Code,
+                FormulaId = row.FormulaId,
+                CompanyId = row.CompanyId,
+                LowStockThreshold = row.LowStockThreshold,
+                AllowsLooseSale = row.AllowsLooseSale,
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+
+            db.Products.Add(product);
+            await db.SaveChangesAsync(cancellationToken);
+
+            // Name-only product: none of these were filled → no starting batch,
+            // same as the web form (units_per_pack alone never signals intent —
+            // the form defaults it to 1 on every row).
+            var hasBatch = row.Quantity is not null || row.CostPrice is not null
+                || row.RetailPrice is not null || row.ExpiryDate is not null;
+
+            if (!hasBatch)
+            {
+                continue;
+            }
+
+            var quantity = row.Quantity ?? 0;
+            var costPrice = row.CostPrice ?? 0m;
+            var retailPrice = row.RetailPrice ?? 0m;
+            var unitsPerPack = Math.Max(1, row.UnitsPerPack ?? 1);
+
+            db.Quantities.Add(new Quantity
+            {
+                ProductId = product.Id,
+                Quantity1 = quantity,
+                Remaining = quantity,
+                UnitsPerPack = unitsPerPack,
+                LooseRemaining = 0,
+                CostPrice = costPrice,
+                RetailPrice = retailPrice,
+                // Unit price is derived from the pack price ÷ units per pack.
+                UnitSellingPrice = Money.Round(retailPrice / unitsPerPack),
+                Amount = Money.Round(retailPrice * quantity),
+                CostAmount = Money.Round(costPrice * quantity),
+                ExpiryDate = row.ExpiryDate,
+                Tax = 0,
+                Discount = 0,
+                CreatedAt = now,
+                UpdatedAt = now,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     public async Task UpdateAsync(

@@ -73,6 +73,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IProductRepository, ProductRepository>();
         services.AddSingleton<ProductService>();
+        services.AddSingleton<ProductBatchCreateService>();
 
         services.AddSingleton<IStockInvoiceRepository, StockInvoiceRepository>();
         services.AddSingleton<StockInvoiceService>();

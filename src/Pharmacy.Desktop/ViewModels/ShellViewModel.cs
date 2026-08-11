@@ -35,6 +35,9 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
     /// <summary>Reached only from a button on Products, same as on the web — not a sidebar entry.</summary>
     private readonly NavLink _productImportLink = new() { Key = "product-import", Title = "Import Products", IconKey = "IconProducts" };
 
+    /// <summary>Reached only from a button on Products, same as on the web — not a sidebar entry.</summary>
+    private readonly NavLink _productBatchCreateLink = new() { Key = "product-batch-create", Title = "Add Products", IconKey = "IconProducts" };
+
     public ShellViewModel(IServiceProvider services, AuthenticatedUser user)
     {
         _services = services;
@@ -198,6 +201,11 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
                 productImport.NavigationRequested += NavigateTo;
                 return productImport;
 
+            case "product-batch-create":
+                var productBatchCreate = _services.GetRequiredService<ProductBatchCreateViewModel>();
+                productBatchCreate.NavigationRequested += NavigateTo;
+                return productBatchCreate;
+
             case "inventory":
                 return _services.GetRequiredService<InventoryViewModel>();
 
@@ -276,7 +284,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
             _ => Array.Empty<NavLink>(),
         });
 
-    private IEnumerable<NavLink> OffNavLinks() => [_notificationsLink, _stockQuantitiesLink, _productImportLink];
+    private IEnumerable<NavLink> OffNavLinks() => [_notificationsLink, _stockQuantitiesLink, _productImportLink, _productBatchCreateLink];
 
     /// <summary>
     /// Same order and same permission gates as the Blade sidebar. When a

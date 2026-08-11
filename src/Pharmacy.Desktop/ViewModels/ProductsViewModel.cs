@@ -135,13 +135,13 @@ public sealed partial class BatchEditorViewModel : ObservableObject
 /// The products screen. Port of <c>dashboard/products/index.blade.php</c> plus
 /// the edit page's product fields and batch grid, folded into one modal.
 ///
-/// Not ported, and deliberately: the multi-row "add many products at once"
-/// create form. The image field is editable as a remote http(s) URL only —
-/// the web form's local file upload writes to Laravel's public disk, which
-/// this client cannot reach; see <see cref="ProductInput.Image"/>. The
-/// Add-quantities builder and the CSV importer are ported too — see
-/// <see cref="StockQuantityViewModel"/> and
-/// <see cref="ProductImportViewModel"/>, both opened from buttons here.
+/// The image field is editable as a remote http(s) URL only — the web form's
+/// local file upload writes to Laravel's public disk, which this client
+/// cannot reach; see <see cref="ProductInput.Image"/>. The multi-row "add
+/// many products at once" create form, the Add-quantities builder and the
+/// CSV importer are all reached from buttons here — see
+/// <see cref="ProductBatchCreateViewModel"/>, <see cref="StockQuantityViewModel"/>
+/// and <see cref="ProductImportViewModel"/>.
 /// </summary>
 public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
 {
@@ -182,6 +182,9 @@ public sealed partial class ProductsViewModel : ListingViewModel<ProductRow>
 
     [RelayCommand]
     private void OpenImport() => NavigationRequested?.Invoke("product-import");
+
+    [RelayCommand]
+    private void OpenBatchCreate() => NavigationRequested?.Invoke("product-batch-create");
 
     public bool CanCreate { get; }
 

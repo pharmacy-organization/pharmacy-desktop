@@ -82,6 +82,7 @@ public static class AppHost
         services.AddTransient<NotificationsViewModel>();
         services.AddTransient<StockQuantityViewModel>();
         services.AddTransient<ProductImportViewModel>();
+        services.AddTransient<ProductBatchCreateViewModel>();
 
         _services = services.BuildServiceProvider();
     }
