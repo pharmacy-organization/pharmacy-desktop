@@ -11,8 +11,8 @@ namespace Pharmacy.Core.Sales;
 /// from order history, since both start from the same <see cref="OrderDetail"/>
 /// shape.
 ///
-/// Fixed at the web app's own defaults — 48 columns, Font B item table,
-/// normal-height lines — rather than porting the per-till
+/// Fixed at the web app's own defaults — 48 columns, Font A (regular) item
+/// table, normal-height lines — rather than porting the per-till
 /// <c>localStorage</c> overrides, which have no desktop equivalent yet.
 /// ASCII-only: no raster-bitmap path for a non-Latin tagline (see
 /// <see cref="ReceiptSettings.TaglineAscii"/>).
@@ -25,6 +25,7 @@ public static class ReceiptFormatter
     private const string BoldOn = "\x1B\x45\x01";
     private const string BoldOff = "\x1B\x45\x00";
     private const string Tall = "\x1D\x21\x01";
+    private const string Big = "\x1D\x21\x11";
     private const string Normal = "\x1D\x21\x00";
     private const string SmallFont = "\x1B\x4D\x01";
     private const string RegularFont = "\x1B\x4D\x00";
@@ -55,7 +56,7 @@ public static class ReceiptFormatter
     private static string BuildText(OrderDetail order, ReceiptSettings settings)
     {
         var w = settings.ColumnWidth;
-        var b = (int)Math.Round(w * 4 / 3.0); // Font B columns — item table runs here so long names fit one line
+        var b = w; // item table runs in the default regular font — same column count as everything else
         var cols = ItemColumns(b);
         var vw = Math.Min(12, w - 14);
         var dots = w * 12;
@@ -67,7 +68,10 @@ public static class ReceiptFormatter
 
         var s = new StringBuilder();
         s.Append(Init).Append(LeftMargin(0)).Append(AreaWidth(dots)).Append(Center);
-        s.Append(Tall).Append(BoldOn).Append(Wrap(Ascii(settings.ShopName).ToUpperInvariant(), w)).Append(Normal).Append(BoldOff);
+        // Double-width + double-height so the shop name reads as a real banner
+        // across most of the roll — wrap width halves since double-width
+        // chars only fit half as many per line.
+        s.Append(Big).Append(BoldOn).Append(Wrap(Ascii(settings.ShopName).ToUpperInvariant(), w / 2)).Append(Normal).Append(BoldOff);
 
         var tag = Ascii(settings.TaglineAscii);
 
@@ -112,9 +116,8 @@ public static class ReceiptFormatter
 
         head.Add(new Cell("Value", cols.Total, true));
 
-        s.Append(SmallFont).Append(Row(head, b)).Append(RegularFont);
+        s.Append(Row(head, b));
         s.Append(Line('=', b));
-        s.Append(SmallFont);
 
         var i = 0;
 
@@ -128,8 +131,8 @@ public static class ReceiptFormatter
 
             if (name.Length > cols.Name)
             {
-                // A name too long even for Font B takes its own line so the
-                // figures below stay under their headings.
+                // A name too long takes its own line so the figures below
+                // stay under their headings.
                 s.Append(Wrap(no + " " + name, b));
                 cells.Add(new Cell(string.Empty, cols.No, false));
                 cells.Add(new Cell(string.Empty, cols.Name, false));
@@ -147,12 +150,14 @@ public static class ReceiptFormatter
                 cells.Add(new Cell(r.Disc > 0.005m ? "-" + RMoney(r.Disc) : "-", cols.Disc, true));
             }
 
-            cells.Add(new Cell(RMoney(r.Total), cols.Total, true));
+            // The charged (net) amount, not the pre-discount list total —
+            // port of pos.js's rcptData() printing r.net rather than r.total.
+            cells.Add(new Cell(RMoney(r.Net), cols.Total, true));
 
             s.Append(Row(cells, b));
         }
 
-        s.Append(RegularFont).Append(Line('=', w));
+        s.Append(Line('=', w));
 
         s.Append(Row([new Cell("Gross Value", w - vw, false), new Cell(RMoney(gross), vw, true)], w));
 
@@ -225,13 +230,14 @@ public static class ReceiptFormatter
                 name + (SaleUnits.IsLoose(mode) ? " (tablet)" : string.Empty),
                 g.Qty,
                 Money.Round((rate - price) * g.Qty),
-                Money.Round(rate * g.Qty)));
+                Money.Round(rate * g.Qty),
+                Money.Round(price * g.Qty)));
         }
 
         return rows;
     }
 
-    private readonly record struct ReceiptRow(string Name, int Qty, decimal Disc, decimal Total);
+    private readonly record struct ReceiptRow(string Name, int Qty, decimal Disc, decimal Total, decimal Net);
 
     private readonly record struct Cell(string Text, int Width, bool Right);
 

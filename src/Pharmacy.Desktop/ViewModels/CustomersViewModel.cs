@@ -36,6 +36,7 @@ public sealed partial class CustomersViewModel : ListingViewModel<CustomerRow>
         _userId = user.Id;
 
         CanManage = user.Can("customers.manage");
+        CanOrderInPos = user.Can("sales.create");
 
         SortColumn = "name";
 
@@ -43,6 +44,20 @@ public sealed partial class CustomersViewModel : ListingViewModel<CustomerRow>
     }
 
     public bool CanManage { get; }
+
+    public bool CanOrderInPos { get; }
+
+    /// <summary>Raised when "Edit in POS" is pressed — the shell jumps to the till and loads this sale for edit.</summary>
+    public event Action<ulong>? EditInPosRequested;
+
+    [RelayCommand]
+    private void EditInPos(CustomerSaleRow sale)
+    {
+        if (CanOrderInPos && sale.IsEditable)
+        {
+            EditInPosRequested?.Invoke(sale.Id);
+        }
+    }
 
     protected override string LoadErrorPrefix => "Could not load customers.";
 

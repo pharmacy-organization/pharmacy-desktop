@@ -51,7 +51,9 @@ public sealed class CustomerRepository(IDbContextFactory<PharmacyDbContext> cont
                 s.SaleItems.Count,
                 s.Total,
                 s.AmountPaid,
-                s.User.Name))
+                s.User.Name,
+                s.Status,
+                s.SaleReturns.Count))
             .ToListAsync(cancellationToken);
     }
 

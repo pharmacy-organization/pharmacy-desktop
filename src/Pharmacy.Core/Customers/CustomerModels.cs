@@ -1,4 +1,5 @@
 using System.Globalization;
+using Pharmacy.Core.Enums;
 
 namespace Pharmacy.Core.Customers;
 
@@ -69,12 +70,21 @@ public sealed record CustomerSaleRow(
     int ItemCount,
     decimal Total,
     decimal AmountPaid,
-    string? CashierName)
+    string? CashierName,
+    string Status,
+    int ReturnsCount)
 {
     /// <summary>Unpaid balance on this sale — <c>Sale::balanceDue()</c>.</summary>
     public decimal Due => Money.Round(Total - AmountPaid);
 
     public bool IsDue => Due > 0;
+
+    /// <summary>
+    /// Only a completed order with nothing returned can be edited in place —
+    /// port of the condition <c>customers/show.blade.php</c> checks before
+    /// showing "Edit in POS" (see <c>SaleRepository.EditableQuery</c>).
+    /// </summary>
+    public bool IsEditable => Status == SaleStatuses.Completed && ReturnsCount == 0;
 
     public string CashierDisplay => string.IsNullOrWhiteSpace(CashierName) ? "—" : CashierName;
 

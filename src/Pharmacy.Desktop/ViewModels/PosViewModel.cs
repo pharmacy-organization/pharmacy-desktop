@@ -414,13 +414,21 @@ public sealed partial class PosViewModel : ViewModelBase
 
     /// <summary>Loads a completed sale into the cart as an in-place edit — mirrors <c>pos.js</c>'s <c>startEdit()</c>.</summary>
     [RelayCommand]
-    private async Task StartEditAsync(EditableOrderSummary order)
+    private Task StartEditAsync(EditableOrderSummary order) => LoadOrderForEditAsync(order.Id);
+
+    /// <summary>
+    /// Loads a completed sale into the cart for in-place edit, by id — the
+    /// Customers screen's "Edit in POS" button lands here directly (it
+    /// already knows the sale is editable), bypassing the in-till picker
+    /// <see cref="StartEditAsync"/> normally goes through.
+    /// </summary>
+    public async Task LoadOrderForEditAsync(ulong saleId)
     {
         ErrorMessage = null;
 
         try
         {
-            var result = await _sales.OrderForEditAsync(order.Id);
+            var result = await _sales.OrderForEditAsync(saleId);
 
             if (!result.Found)
             {

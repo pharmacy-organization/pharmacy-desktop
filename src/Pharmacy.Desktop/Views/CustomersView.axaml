@@ -346,7 +346,7 @@
                         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                             <StackPanel MinWidth="900">
                                 <Border Classes="tbl-head">
-                                    <Grid ColumnDefinitions="180,140,80,110,110,110,140">
+                                    <Grid ColumnDefinitions="180,140,80,110,110,110,140,110">
                                         <TextBlock Grid.Column="0" Classes="th" Text="DATE" />
                                         <TextBlock Grid.Column="1" Classes="th" Text="REFERENCE" Margin="16,0,0,0" />
                                         <TextBlock Grid.Column="2" Classes="th" Text="ITEMS" Margin="16,0,0,0" />
@@ -354,6 +354,7 @@
                                         <TextBlock Grid.Column="4" Classes="th" Text="PAID" Margin="16,0,0,0" />
                                         <TextBlock Grid.Column="5" Classes="th" Text="DUE" Margin="16,0,0,0" />
                                         <TextBlock Grid.Column="6" Classes="th" Text="CASHIER" Margin="16,0,0,0" />
+                                        <TextBlock Grid.Column="7" Classes="th" Text="" Margin="16,0,0,0" />
                                     </Grid>
                                 </Border>
 
@@ -361,7 +362,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="cust:CustomerSaleRow">
                                             <Border Classes="tbl-row">
-                                                <Grid ColumnDefinitions="180,140,80,110,110,110,140">
+                                                <Grid ColumnDefinitions="180,140,80,110,110,110,140,110">
                                                     <TextBlock Grid.Column="0" Classes="td" Text="{Binding CreatedDisplay}" />
                                                     <TextBlock Grid.Column="1" Classes="td u-name" Margin="16,0,0,0" Text="{Binding Reference}" />
                                                     <TextBlock Grid.Column="2" Classes="td" Margin="16,0,0,0" Text="{Binding ItemCount}" />
@@ -372,6 +373,16 @@
                                                     <TextBlock Grid.Column="5" Classes="td u-name" Margin="16,0,0,0"
                                                                Text="{Binding Due, StringFormat='Rs {0:N2}'}" />
                                                     <TextBlock Grid.Column="6" Classes="td" Margin="16,0,0,0" Text="{Binding CashierDisplay}" />
+                                                    <Button Grid.Column="7" Classes="btn-soft" Content="Edit in POS" Margin="16,0,0,0"
+                                                            Command="{Binding $parent[ItemsControl].((vm:CustomersViewModel)DataContext).EditInPosCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <Button.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="IsEditable" />
+                                                                <Binding Path="$parent[ItemsControl].((vm:CustomersViewModel)DataContext).CanOrderInPos" />
+                                                            </MultiBinding>
+                                                        </Button.IsVisible>
+                                                    </Button>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>

@@ -223,7 +223,9 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
                 return _services.GetRequiredService<PurchasesViewModel>();
 
             case "customers":
-                return _services.GetRequiredService<CustomersViewModel>();
+                var customers = _services.GetRequiredService<CustomersViewModel>();
+                customers.EditInPosRequested += EditOrderInPos;
+                return customers;
 
             case "suppliers":
                 return _services.GetRequiredService<SuppliersViewModel>();
@@ -280,6 +282,22 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         if (link is not null)
         {
             Select(link);
+        }
+    }
+
+    /// <summary>
+    /// The Customers screen's "Edit in POS" button — jumps to the till and
+    /// loads that sale into the cart for edit. Port of
+    /// <c>customers/show.blade.php</c>'s <c>route('admin.pos', ['order' => ...])</c>
+    /// link, which the web's POS screen picks up from the query string on load.
+    /// </summary>
+    private void EditOrderInPos(ulong saleId)
+    {
+        NavigateTo("pos");
+
+        if (CurrentPage is PosViewModel pos)
+        {
+            _ = pos.LoadOrderForEditAsync(saleId);
         }
     }
 
