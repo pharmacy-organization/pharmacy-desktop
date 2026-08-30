@@ -32,6 +32,35 @@ public sealed record CustomerRow(
     public string PhoneLine => string.IsNullOrWhiteSpace(Phone) ? "No phone on file" : Phone;
 }
 
+/// <summary>
+/// One match from the credit-customer type-ahead — the till's picker, not the
+/// back-office listing, so it carries only what a cashier needs to recognise
+/// the right person. Port of <c>CustomerRepository::search()</c>.
+/// </summary>
+public sealed record CustomerLookup(ulong Id, string Name, string? Phone)
+{
+    public string PhoneDisplay => string.IsNullOrWhiteSpace(Phone) ? "—" : Phone;
+}
+
+/// <summary>
+/// One customer with a completed order behind them, for the till's
+/// repeat-order picker. Port of <c>CustomerRepository::regulars()</c>.
+/// </summary>
+public sealed record CustomerRegular(
+    ulong Id,
+    string Name,
+    string? Phone,
+    int OrderCount,
+    DateTime? LastOrderAt)
+{
+    public string PhoneDisplay => string.IsNullOrWhiteSpace(Phone) ? "—" : Phone;
+
+    public string OrdersLabel => OrderCount == 1 ? "1 order" : $"{OrderCount} orders";
+
+    public string LastOrderDisplay =>
+        LastOrderAt?.ToString("dd MMM yyyy", CultureInfo.InvariantCulture) ?? "—";
+}
+
 /// <summary>One of the customer's orders, as the detail screen lists them.</summary>
 public sealed record CustomerSaleRow(
     ulong Id,

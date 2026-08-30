@@ -136,7 +136,8 @@
 
                     <Button Grid.Column="2" Classes="top-pos" Margin="0,0,10,0"
                             IsVisible="{Binding CanOpenPos}"
-                            VerticalAlignment="Center">
+                            VerticalAlignment="Center"
+                            Command="{Binding OpenPosCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <c:Icon Data="{StaticResource IconPos}" VerticalAlignment="Center" />
                             <TextBlock Text="POS" VerticalAlignment="Center" />

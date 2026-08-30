@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Core.Customers;
+using Pharmacy.Core.Enums;
 using Pharmacy.Data.Context;
 using Pharmacy.Data.Entities;
 
@@ -99,6 +100,60 @@ public sealed class CustomerRepository(IDbContextFactory<PharmacyDbContext> cont
         });
 
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CustomerLookup>> SearchAsync(
+        string term,
+        int limit = 8,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var like = $"%{term}%";
+
+        return await db.Customers
+            .AsNoTracking()
+            .Where(c => c.DeletedAt == null)
+            .Where(c => EF.Functions.Like(c.Name, like) || (c.Phone != null && EF.Functions.Like(c.Phone, like)))
+            .OrderByDescending(c => c.CreatedAt)
+            .Take(limit)
+            .Select(c => new CustomerLookup(c.Id, c.Name, c.Phone))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CustomerRegular>> RegularsAsync(
+        string? term = null,
+        int limit = 25,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var completed = db.Sales.Where(s => s.Status == SaleStatuses.Completed);
+
+        var query = db.Customers
+            .AsNoTracking()
+            .Where(c => c.DeletedAt == null)
+            .Where(c => completed.Any(s => s.CustomerId == c.Id));
+
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            var like = $"%{term}%";
+            query = query.Where(c => EF.Functions.Like(c.Name, like) || (c.Phone != null && EF.Functions.Like(c.Phone, like)));
+        }
+
+        return await query
+            .Select(c => new
+            {
+                c.Id,
+                c.Name,
+                c.Phone,
+                OrderCount = completed.Count(s => s.CustomerId == c.Id),
+                LastOrderAt = completed.Where(s => s.CustomerId == c.Id).Max(s => (DateTime?)s.CreatedAt),
+            })
+            .OrderByDescending(c => c.LastOrderAt)
+            .Take(limit)
+            .Select(c => new CustomerRegular(c.Id, c.Name, c.Phone, c.OrderCount, c.LastOrderAt))
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>

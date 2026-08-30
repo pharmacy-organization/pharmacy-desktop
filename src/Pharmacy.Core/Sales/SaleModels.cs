@@ -88,6 +88,7 @@ public sealed record OrderRow(
     int ReturnCount,
     string Status,
     bool IsOnlinePayment,
+    decimal OnlineAmount,
     DateTime? CreatedAt,
     IReadOnlyList<string> ProductNames)
 {
@@ -150,9 +151,17 @@ public sealed record OrderItemRow(
     decimal UnitPrice,
     int Quantity,
     int ReturnedQuantity,
-    decimal LineTotal)
+    decimal LineTotal,
+    decimal? BasePrice = null)
 {
     public bool IsLoose => SaleUnits.IsLoose(SaleMode);
+
+    /// <summary>
+    /// The catalogue price this line was sold against — <see cref="UnitPrice"/>
+    /// itself when nothing overrode it. The receipt's per-line discount is
+    /// this minus <see cref="UnitPrice"/>, so it reads zero on a plain sale.
+    /// </summary>
+    public decimal EffectiveBasePrice => BasePrice ?? UnitPrice;
 
     /// <summary>The " · per tablet" suffix the Blade view appends to loose lines.</summary>
     public string LooseNote => IsLoose ? " · per tablet" : string.Empty;
@@ -203,8 +212,32 @@ public sealed record OrderDetail(
     decimal TaxRate,
     decimal TaxAmount,
     IReadOnlyList<OrderItemRow> Items,
-    IReadOnlyList<OrderReturnRow> Returns)
+    IReadOnlyList<OrderReturnRow> Returns,
+    bool IsCredit = false,
+    decimal AmountPaid = 0m,
+    decimal OnlineAmount = 0m)
 {
+    /// <summary>Unpaid balance — the receipt's "Balance Due" line.</summary>
+    public decimal BalanceDue => Money.Round(Order.Total - AmountPaid);
+
+    /// <summary>The cash portion of what was actually paid — the rest, if any, went online.</summary>
+    public decimal CashAmount => Money.Round(AmountPaid - OnlineAmount);
+
+    /// <summary>Whether the order detail's cash/online payment split shows at all.</summary>
+    public bool ShowPaymentSplit => Order.IsOnlinePayment && OnlineAmount > 0;
+
+    /// <summary>"Split payment" once part of the total was cash, "Online" when the whole thing was — mirrors the Blade view's badge label.</summary>
+    public string PaymentSplitLabel => OnlineAmount < AmountPaid - 0.005m ? "Split payment" : "Online";
+
+    /// <summary>
+    /// Whether the receipt shows the Paid/Balance Due block: less was
+    /// collected than the total, not merely whether the sale was flagged
+    /// credit at checkout — a credit sale settled later through the ledger
+    /// stops showing it on reprint. Port of <c>PosService::receiptData()</c>'s
+    /// <c>amount_paid + 0.001 &lt; total</c> check.
+    /// </summary>
+    public bool ShowCreditBlock => BalanceDue > 0m;
+
     /// <summary>Percent discounts name their rate; a flat one does not.</summary>
     public string DiscountLabel =>
         DiscountType == "percent" ? $"Discount ({Rate(DiscountValue)}%)" : "Discount";

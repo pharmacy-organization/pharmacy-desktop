@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+using System.Linq;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Pharmacy.Core.Sales;
 using Pharmacy.Data;
 using Pharmacy.Desktop.Services;
 using Pharmacy.Desktop.ViewModels;
@@ -47,6 +49,9 @@ public static class AppHost
         var services = new ServiceCollection();
         services.AddPharmacyData(connectionString);
 
+        services.AddSingleton(BuildReceiptSettings(config));
+        services.AddSingleton<ReceiptPrinterService>();
+
         services.AddSingleton<UserSession>();
         services.AddSingleton<FilePickerService>();
         services.AddSingleton<MainViewModel>();
@@ -65,6 +70,7 @@ public static class AppHost
         services.AddTransient<StockInvoicesViewModel>();
         services.AddTransient<InventoryViewModel>();
         services.AddTransient<SalesViewModel>();
+        services.AddTransient<PosViewModel>();
         services.AddTransient<PurchasesViewModel>();
         services.AddTransient<CustomersViewModel>();
         services.AddTransient<SuppliersViewModel>();
@@ -85,5 +91,31 @@ public static class AppHost
         services.AddTransient<ProductBatchCreateViewModel>();
 
         _services = services.BuildServiceProvider();
+    }
+
+    /// <summary>
+    /// Shop identity for receipts, from the <c>Pharmacy</c> config section —
+    /// desktop's equivalent of the web app's <c>config/pharmacy.php</c>.
+    /// Defaults match that file's so an unconfigured install prints the same
+    /// receipt.
+    /// </summary>
+    private static ReceiptSettings BuildReceiptSettings(IConfiguration config)
+    {
+        var section = config.GetSection("Pharmacy");
+        var d = ReceiptSettings.Default;
+
+        var notes = section.GetSection("ReceiptNotes").GetChildren()
+            .Select(c => c.Value)
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .ToArray();
+
+        return new ReceiptSettings(
+            section["Name"] ?? d.ShopName,
+            section["TaglineAscii"] ?? "Aap Ki Sehat, Hamari Tarjeeh",
+            section["Address"] ?? "Kasur Bypass near Sua-a-Asal Gol Chakkar Raiwind",
+            section["Phone"] ?? "0324-5005536",
+            notes!,
+            section["ReceiptFooter"] ?? d.ReceiptFooter,
+            section["PrinterName"]);
     }
 }

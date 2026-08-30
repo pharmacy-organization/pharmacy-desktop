@@ -86,14 +86,15 @@ public sealed partial class ReturnLineViewModel : ObservableObject
 
 /// <summary>
 /// The orders screen. Port of <c>dashboard/sales/index.blade.php</c>, its
-/// <c>show</c> page and the return dialog <c>public/js/returns.js</c> opens.
+/// <c>show</c> page, the return dialog <c>public/js/returns.js</c> opens, and
+/// the update-payment dialog <c>public/js/sale-payment.js</c> opens.
 ///
 /// As on the stock-invoices screen, the web app's second URL becomes an
 /// in-place swap between the list and the detail — a desktop shell has nowhere
 /// else to navigate to.
 ///
-/// Not ported: the "+ New sale (POS)" button, which links to the till screen
-/// (not ported yet), so it is absent rather than dead.
+/// Not ported: the "+ New sale (POS)" button — the till screen is reached from
+/// the sidebar/topbar instead, so it is absent rather than dead.
 /// </summary>
 public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
 {
@@ -106,6 +107,7 @@ public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
         _session = session;
 
         CanRefund = session.Current.Can("sales.refund");
+        CanEditPaymentPermission = session.Current.Can("sales.create");
 
         Periods = new ObservableCollection<OrderPeriodOption>(
             OrderPeriods.All.Select(p => new OrderPeriodOption(p)));
@@ -118,6 +120,9 @@ public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
     }
 
     public bool CanRefund { get; }
+
+    /// <summary>Whether this user holds <c>sales.create</c> at all — the detail screen's own IsCompleted/!IsCredit checks decide per-order whether the button actually shows.</summary>
+    public bool CanEditPaymentPermission { get; }
 
     protected override string LoadErrorPrefix => "Could not load orders.";
 
@@ -197,6 +202,15 @@ public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
     public partial string DetailTotal { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial bool DetailShowPaymentSplit { get; set; }
+
+    [ObservableProperty]
+    public partial string DetailCash { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string DetailOnline { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial string ItemsHeading { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -211,6 +225,10 @@ public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
     /// <summary>Whether the detail screen's "Return items" button shows.</summary>
     [ObservableProperty]
     public partial bool IsDetailRefundable { get; set; }
+
+    /// <summary>Whether the detail screen's "Update payment" button shows — a completed, non-credit order and the user holds <c>sales.create</c>.</summary>
+    [ObservableProperty]
+    public partial bool IsDetailPaymentEditable { get; set; }
 
     /// <summary>The per-line Return column only appears on a completed order.</summary>
     [ObservableProperty]
@@ -395,6 +413,10 @@ public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
         DetailTax = Rs(detail.TaxAmount);
         DetailTotal = Rs(detail.Order.Total);
 
+        DetailShowPaymentSplit = detail.ShowPaymentSplit;
+        DetailCash = Rs(detail.CashAmount);
+        DetailOnline = Rs(detail.OnlineAmount);
+
         Items.Clear();
 
         foreach (var line in detail.Items)
@@ -417,6 +439,7 @@ public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
 
         IsDetailRefundable = CanRefund && detail.IsRefundable;
         ShowItemReturns = CanRefund && detail.Order.IsCompleted;
+        IsDetailPaymentEditable = CanEditPaymentPermission && detail.Order.IsCompleted && !detail.IsCredit;
 
         IsDetailOpen = true;
     }
@@ -579,6 +602,144 @@ public sealed partial class SalesViewModel : ListingViewModel<OrderRow>
         finally
         {
             IsProcessingReturn = false;
+        }
+    }
+
+    // ── update payment ────────────────────────────────────────
+    // Corrects a completed order's cash/online split after the fact — e.g. it
+    // was rung up as cash in a hurry but was actually paid via bank transfer.
+    // Port of public/js/sale-payment.js's modal.
+
+    private ulong _paymentSaleId;
+
+    [ObservableProperty]
+    public partial bool IsPaymentOpen { get; set; }
+
+    /// <summary>"cash" | "full" | "split" — which radio is picked.</summary>
+    [ObservableProperty]
+    public partial string PaymentMode { get; set; } = "cash";
+
+    public bool IsSplitPayment => PaymentMode == "split";
+
+    partial void OnPaymentModeChanged(string value) => OnPropertyChanged(nameof(IsSplitPayment));
+
+    [ObservableProperty]
+    public partial string PaymentTotalDisplay { get; set; } = string.Empty;
+
+    private decimal _paymentTotal;
+
+    /// <summary>The online amount typed for a split payment.</summary>
+    [ObservableProperty]
+    public partial decimal? PaymentOnlineAmount { get; set; }
+
+    [ObservableProperty]
+    public partial string? PaymentError { get; set; }
+
+    public bool HasPaymentError => PaymentError is not null;
+
+    partial void OnPaymentErrorChanged(string? value) => OnPropertyChanged(nameof(HasPaymentError));
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SubmitPaymentCommand))]
+    public partial bool IsSavingPayment { get; set; }
+
+    [RelayCommand]
+    private void OpenPayment()
+    {
+        if (_detail is null || !IsDetailPaymentEditable)
+        {
+            return;
+        }
+
+        _paymentSaleId = _detail.Order.Id;
+        _paymentTotal = _detail.AmountPaid;
+        PaymentTotalDisplay = Rs(_paymentTotal);
+
+        var online = _detail.OnlineAmount;
+        var isOnline = _detail.Order.IsOnlinePayment;
+
+        PaymentMode = !isOnline ? "cash" : online >= _paymentTotal - 0.005m ? "full" : "split";
+        PaymentOnlineAmount = PaymentMode == "split" ? online : null;
+        PaymentError = null;
+
+        IsPaymentOpen = true;
+    }
+
+    [RelayCommand]
+    private void ClosePayment()
+    {
+        IsPaymentOpen = false;
+        PaymentError = null;
+    }
+
+    private bool CanSubmitPayment => !IsSavingPayment;
+
+    [RelayCommand(CanExecute = nameof(CanSubmitPayment))]
+    private async Task SubmitPaymentAsync()
+    {
+        bool isOnline;
+        decimal amount;
+
+        switch (PaymentMode)
+        {
+            case "cash":
+                isOnline = false;
+                amount = 0m;
+
+                break;
+            case "full":
+                isOnline = true;
+                amount = _paymentTotal;
+
+                break;
+            default:
+                if (PaymentOnlineAmount is not { } entered || entered <= 0 || entered > _paymentTotal)
+                {
+                    PaymentError = $"Enter an online amount between 0 and {Rs(_paymentTotal)}.";
+
+                    return;
+                }
+
+                isOnline = true;
+                amount = entered;
+
+                break;
+        }
+
+        IsSavingPayment = true;
+        PaymentError = null;
+
+        try
+        {
+            var updated = await _sales.UpdatePaymentMethodAsync(_paymentSaleId, isOnline, amount, Closing);
+
+            if (updated is null)
+            {
+                PaymentError = "This order can no longer have its payment updated.";
+
+                return;
+            }
+
+            IsPaymentOpen = false;
+            StatusMessage = "Payment updated.";
+
+            await LoadAsync();
+
+            if (IsDetailOpen)
+            {
+                ShowDetail(updated);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            PaymentError = $"Could not update the payment. {ex.Message}";
+        }
+        finally
+        {
+            IsSavingPayment = false;
         }
     }
 

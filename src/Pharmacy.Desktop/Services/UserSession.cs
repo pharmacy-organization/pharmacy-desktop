@@ -18,7 +18,20 @@ public sealed class UserSession
     public AuthenticatedUser Current =>
         User ?? throw new InvalidOperationException("No user is signed in.");
 
+    /// <summary>
+    /// Whether the Financials report's access-code gate has been cleared this
+    /// sign-in. Port of the web app's <c>financials_unlocked</c> session flag
+    /// (<c>FinancialController</c>) — a desktop session has no per-tab cookie,
+    /// so it lives here instead and clears on sign-out the same way a web
+    /// session dies at logout.
+    /// </summary>
+    public bool FinancialsUnlocked { get; set; }
+
     public void SignIn(AuthenticatedUser user) => User = user;
 
-    public void SignOut() => User = null;
+    public void SignOut()
+    {
+        User = null;
+        FinancialsUnlocked = false;
+    }
 }

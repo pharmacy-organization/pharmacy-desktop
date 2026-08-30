@@ -18,6 +18,16 @@ public sealed class CustomerService(ICustomerRepository customers)
     public Task<IReadOnlyList<CustomerRow>> ListAsync(CancellationToken cancellationToken = default) =>
         customers.ListAsync(cancellationToken);
 
+    /// <summary>Name/phone type-ahead for the till's customer picker. Empty for a blank/whitespace term.</summary>
+    public Task<IReadOnlyList<CustomerLookup>> SearchAsync(string term, CancellationToken cancellationToken = default) =>
+        string.IsNullOrWhiteSpace(term)
+            ? Task.FromResult<IReadOnlyList<CustomerLookup>>([])
+            : customers.SearchAsync(term.Trim(), cancellationToken: cancellationToken);
+
+    /// <summary>Repeat-order picker's customer list, optionally narrowed by a search term.</summary>
+    public Task<IReadOnlyList<CustomerRegular>> RegularsAsync(string? term = null, CancellationToken cancellationToken = default) =>
+        customers.RegularsAsync(string.IsNullOrWhiteSpace(term) ? null : term.Trim(), cancellationToken: cancellationToken);
+
     /// <summary>
     /// Everything the detail screen needs: profile, account totals, the order
     /// and payment lists (narrowed to <paramref name="month"/> when one is

@@ -37,6 +37,8 @@ public partial class Sale
 
     public bool IsOnlinePayment { get; set; }
 
+    public decimal OnlineAmount { get; set; }
+
     public bool IsCredit { get; set; }
 
     public string Status { get; set; } = null!;

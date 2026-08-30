@@ -21,6 +21,10 @@ public partial class SaleItem
 
     public decimal? BasePrice { get; set; }
 
+    public decimal? UnitCost { get; set; }
+
+    public int? UnitsPerPackAtSale { get; set; }
+
     public uint Quantity { get; set; }
 
     public uint ReturnedQuantity { get; set; }

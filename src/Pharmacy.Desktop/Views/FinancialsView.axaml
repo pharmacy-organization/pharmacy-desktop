@@ -11,8 +11,35 @@
         Port of resources/views/dashboard/financials/index.blade.php — period
         presets plus a single custom date, eleven KPI cards, and the
         top-products / suppliers-owed tables side by side.
+
+        Gated behind an access code, same as the web app's session-scoped
+        FinancialController::unlock() — see financials/locked.blade.php.
     -->
-    <StackPanel Spacing="22">
+    <Panel>
+
+    <!-- ══ ACCESS-CODE GATE ═══════════════════════════════ -->
+    <StackPanel IsVisible="{Binding !IsUnlocked}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Width="360" Margin="0,40,0,0">
+        <Border Classes="panel">
+            <StackPanel>
+                <Border Classes="panel-head">
+                    <TextBlock Classes="panel-title" Text="Enter access code" />
+                </Border>
+                <Border Classes="panel-body">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="field-label" Text="Code" />
+                        <TextBox Classes="ctrl" PasswordChar="•" Text="{Binding CodeInput}" />
+                        <TextBlock Text="{Binding CodeError}" Foreground="#b91c1c" FontSize="13"
+                                   IsVisible="{Binding HasCodeError}" />
+                        <Button Classes="btn-green-sm" Content="Unlock" HorizontalAlignment="Stretch"
+                                Command="{Binding UnlockCommand}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+
+    <StackPanel Spacing="22" IsVisible="{Binding IsUnlocked}">
 
         <Border Classes="flash err" IsVisible="{Binding HasError}">
             <TextBlock Text="{Binding ErrorMessage}" />
@@ -252,4 +279,5 @@
             </Border>
         </Grid>
     </StackPanel>
+    </Panel>
 </UserControl>

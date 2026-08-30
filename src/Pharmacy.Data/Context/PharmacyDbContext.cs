@@ -977,6 +977,9 @@ public partial class PharmacyDbContext : DbContext
                 .HasColumnName("idempotency_key");
             entity.Property(e => e.IsCredit).HasColumnName("is_credit");
             entity.Property(e => e.IsOnlinePayment).HasColumnName("is_online_payment");
+            entity.Property(e => e.OnlineAmount)
+                .HasPrecision(12, 2)
+                .HasColumnName("online_amount");
             entity.Property(e => e.Reference).HasColumnName("reference");
             entity.Property(e => e.Status)
                 .HasMaxLength(255)
@@ -1058,9 +1061,15 @@ public partial class PharmacyDbContext : DbContext
                 .HasMaxLength(255)
                 .HasDefaultValueSql("'pack'")
                 .HasColumnName("sale_mode");
+            entity.Property(e => e.UnitCost)
+                .HasPrecision(14, 6)
+                .HasColumnName("unit_cost");
             entity.Property(e => e.UnitPrice)
                 .HasPrecision(12, 2)
                 .HasColumnName("unit_price");
+            entity.Property(e => e.UnitsPerPackAtSale)
+                .HasColumnType("int(11)")
+                .HasColumnName("units_per_pack_at_sale");
             entity.Property(e => e.UpdatedAt)
                 .HasColumnType("timestamp")
                 .HasColumnName("updated_at");

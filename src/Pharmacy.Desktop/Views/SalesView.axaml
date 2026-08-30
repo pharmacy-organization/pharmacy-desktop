@@ -253,10 +253,16 @@
                     <Button Grid.Column="0" Classes="btn-soft" Content="← Back to orders"
                             Command="{Binding CloseDetailCommand}" />
 
-                    <Button Grid.Column="2" Classes="btn-danger-sm" Content="Return items"
-                            IsVisible="{Binding IsDetailRefundable}"
-                            Command="{Binding ReturnOrderCommand}"
-                            CommandParameter="{Binding DetailOrder}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="btn-soft" Content="Update payment"
+                                IsVisible="{Binding IsDetailPaymentEditable}"
+                                Command="{Binding OpenPaymentCommand}" />
+
+                        <Button Classes="btn-danger-sm" Content="Return items"
+                                IsVisible="{Binding IsDetailRefundable}"
+                                Command="{Binding ReturnOrderCommand}"
+                                CommandParameter="{Binding DetailOrder}" />
+                    </StackPanel>
                 </Grid>
 
                 <!-- order summary -->
@@ -407,6 +413,17 @@
                                                    Text="{Binding DetailTotal}" />
                                     </Grid>
                                 </Border>
+
+                                <StackPanel IsVisible="{Binding DetailShowPaymentSplit}" Spacing="8" Margin="0,4,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="td" Text="Cash" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding DetailCash}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="td" Text="Online" />
+                                        <TextBlock Grid.Column="1" Classes="td" Text="{Binding DetailOnline}" />
+                                    </Grid>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -475,6 +492,59 @@
                 </Border>
             </StackPanel>
         </StackPanel>
+
+        <!-- ══ UPDATE PAYMENT DIALOG ═══════════════════════════ -->
+        <!-- Port of public/js/sale-payment.js's modal: Cash only / Fully online / Split. -->
+        <Panel Classes="modal-scrim" IsVisible="{Binding IsPaymentOpen}">
+            <Border Classes="modal-box">
+                <StackPanel>
+                    <Border Classes="modal-head">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="modal-title" Text="Update payment" />
+                            <Button Grid.Column="1" Classes="modal-x" Content="✕"
+                                    Command="{Binding ClosePaymentCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="modal-body">
+                        <StackPanel Spacing="14">
+                            <Border Classes="flash err" IsVisible="{Binding HasPaymentError}" Margin="0">
+                                <TextBlock Text="{Binding PaymentError}" />
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0" Classes="td" Text="Total paid" />
+                                <TextBlock Grid.Column="1" Classes="td u-name" Text="{Binding PaymentTotalDisplay}" />
+                            </Grid>
+
+                            <StackPanel Spacing="8">
+                                <RadioButton GroupName="PayMode" Content="Cash only"
+                                             IsChecked="{Binding PaymentMode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=cash}" />
+                                <RadioButton GroupName="PayMode" Content="Fully online"
+                                             IsChecked="{Binding PaymentMode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=full}" />
+                                <RadioButton GroupName="PayMode" Content="Split — part online"
+                                             IsChecked="{Binding PaymentMode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=split}" />
+                            </StackPanel>
+
+                            <StackPanel IsVisible="{Binding IsSplitPayment}" Margin="22,0,0,0">
+                                <TextBlock Classes="field-label" Text="Online amount" />
+                                <TextBox Classes="ctrl" Width="160" HorizontalAlignment="Left"
+                                         Text="{Binding PaymentOnlineAmount}" PlaceholderText="0.00" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="modal-foot">
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Classes="btn-soft" Content="Cancel"
+                                    Command="{Binding ClosePaymentCommand}" />
+                            <Button Classes="btn-blue-sm" Content="Save"
+                                    Command="{Binding SubmitPaymentCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Panel>
 
         <!-- ══ RETURN DIALOG ═════════════════════════════════ -->
         <!--

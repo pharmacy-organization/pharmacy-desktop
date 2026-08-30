@@ -2,11 +2,18 @@ namespace Pharmacy.Core.Customers;
 
 /// <summary>
 /// Data access for the credit-customer ledger — port of the parts of
-/// <c>CustomerRepository</c> the back-office screens use.
+/// <c>CustomerRepository</c> the back-office screens use, plus the till's own
+/// type-ahead (<see cref="SearchAsync"/>).
 ///
-/// The POS-side reads (<c>search</c>, <c>regulars</c>, <c>firstOrCreate</c>)
-/// are absent, not overlooked: they belong to the till screen, which is not
-/// ported yet.
+/// <c>firstOrCreate</c> is still absent, not overlooked — it belongs to
+/// checkout's own customer resolve, which lives in <c>SaleRepository</c>
+/// (see below) rather than here.
+///
+/// Checkout's own customer resolve + checkout-payment logging live in
+/// <c>SaleRepository</c> instead of here, deliberately — they have to run
+/// inside the same transaction as the sale write (a customer created for a
+/// cart that then fails validation must roll back with it), which a separate
+/// repository using its own <c>DbContext</c> cannot guarantee.
 /// </summary>
 public interface ICustomerRepository
 {
@@ -40,5 +47,21 @@ public interface ICustomerRepository
         decimal amount,
         string? note,
         ulong userId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Name/phone type-ahead for the till's customer picker, newest first.</summary>
+    Task<IReadOnlyList<CustomerLookup>> SearchAsync(
+        string term,
+        int limit = 8,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Customers with at least one completed order, for the till's
+    /// repeat-order picker — optionally narrowed by name/phone, newest order
+    /// first.
+    /// </summary>
+    Task<IReadOnlyList<CustomerRegular>> RegularsAsync(
+        string? term = null,
+        int limit = 25,
         CancellationToken cancellationToken = default);
 }

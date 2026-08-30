@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Pharmacy.Core.Enums;
 using Pharmacy.Core.Financials;
+using Pharmacy.Desktop.Services;
 
 namespace Pharmacy.Desktop.ViewModels;
 
@@ -43,12 +44,17 @@ public sealed record SupplierOwedRow(string Name, string OutstandingText)
 /// </summary>
 public sealed partial class FinancialsViewModel : ViewModelBase, IDisposable
 {
+    /// <summary>Extra access code gating this report, on top of the normal permission check. Matches <c>FinancialController::ACCESS_CODE</c> on the web side.</summary>
+    private const string AccessCode = "12345";
+
     private readonly FinancialService _financials;
+    private readonly UserSession _session;
     private readonly CancellationTokenSource _closing = new();
 
-    public FinancialsViewModel(FinancialService financials)
+    public FinancialsViewModel(FinancialService financials, UserSession session)
     {
         _financials = financials;
+        _session = session;
 
         PeriodOptions = new ObservableCollection<FinancialPeriodOption>(
             FinancialPeriods.All.Select(p => new FinancialPeriodOption(p)));
@@ -60,6 +66,44 @@ public sealed partial class FinancialsViewModel : ViewModelBase, IDisposable
 
         TopProducts = [];
         SuppliersOwed = [];
+
+        IsUnlocked = _session.FinancialsUnlocked;
+
+        if (IsUnlocked)
+        {
+            _ = LoadAsync();
+        }
+    }
+
+    // ── access-code gate ─────────────────────────────────────────
+
+    [ObservableProperty]
+    public partial bool IsUnlocked { get; set; }
+
+    [ObservableProperty]
+    public partial string CodeInput { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string? CodeError { get; set; }
+
+    public bool HasCodeError => CodeError is not null;
+
+    partial void OnCodeErrorChanged(string? value) => OnPropertyChanged(nameof(HasCodeError));
+
+    [RelayCommand]
+    private void Unlock()
+    {
+        if (CodeInput != AccessCode)
+        {
+            CodeError = "Incorrect code.";
+
+            return;
+        }
+
+        CodeError = null;
+        CodeInput = string.Empty;
+        _session.FinancialsUnlocked = true;
+        IsUnlocked = true;
 
         _ = LoadAsync();
     }

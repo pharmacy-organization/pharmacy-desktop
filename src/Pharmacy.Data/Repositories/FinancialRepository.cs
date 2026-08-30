@@ -174,12 +174,16 @@ public sealed class FinancialRepository(IDbContextFactory<PharmacyDbContext> con
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
+        // A sale can split its total across cash and online, so sum each
+        // sale's online_amount (not the whole amount_paid), not gated on
+        // IsOnlinePayment — that flag and online_amount are kept in sync by
+        // the till/update-payment writes, so the filter is redundant and the
+        // column is the source of truth either way.
         var total = await db.Sales
             .AsNoTracking()
             .Where(s => SaleStatuses.Transacted.Contains(s.Status)
-                && s.IsOnlinePayment
                 && s.CreatedAt >= from && s.CreatedAt < to)
-            .SumAsync(s => s.AmountPaid, cancellationToken);
+            .SumAsync(s => s.OnlineAmount, cancellationToken);
 
         return Money.Round(total);
     }

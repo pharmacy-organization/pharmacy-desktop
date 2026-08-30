@@ -111,6 +111,10 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void OpenNotifications() => Select(_notificationsLink);
 
+    /// <summary>The topbar "POS" shortcut — jumps straight to the same sidebar entry <see cref="CanOpenPos"/> gates.</summary>
+    [RelayCommand]
+    private void OpenPos() => NavigateTo("pos");
+
     [RelayCommand]
     private void SignOut() => SignedOut?.Invoke();
 
@@ -208,6 +212,9 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
 
             case "inventory":
                 return _services.GetRequiredService<InventoryViewModel>();
+
+            case "pos":
+                return _services.GetRequiredService<PosViewModel>();
 
             case "sales":
                 return _services.GetRequiredService<SalesViewModel>();
